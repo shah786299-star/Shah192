@@ -30,6 +30,12 @@
   #lcd{min-height:3em;margin-top:10px;padding:10px 14px;border:5px solid #30373d;border-radius:10px;background:#b9d6a5;color:#132010;font:600 1rem ui-monospace,monospace}
   .bolt{cursor:pointer}
   [hidden]{display:none!important}
+  main{max-width:640px}
+  #scene{position:sticky;top:8px;z-index:2;box-shadow:0 8px 24px #0004}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .grid button{margin:0;text-align:center;font-weight:600}
+  .grid button.picked{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+  #game button.pay{background:var(--accent);color:#fff;text-align:center;font-weight:700}
   #say{min-height:1.5em;font-weight:600;color:var(--accent)}
 </style>
 </head>
@@ -51,20 +57,21 @@ const $ = id => document.getElementById(id);
 const leave = () => location.replace('index.html');
 
 const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
-const rides = {saloon:'Falkner S3 sports saloon', coupe:'Veloce GT coupe', hatch:'Pico RS hot hatch'};
-const shapes = {
-  saloon:['M30 220V180Q35 166 55 163L105 158Q140 118 175 114H240Q265 116 305 156Q365 163 374 185V220Z','M122 157Q148 124 178 122H202V157ZM210 122H238Q258 124 289 157H210Z'],
-  coupe:['M30 220V184Q38 168 62 164Q130 122 190 120Q245 120 290 164Q362 172 376 196V220Z','M100 162Q140 130 190 128H198V162ZM206 128Q245 130 276 162H206Z'],
-  hatch:['M50 220V168Q58 122 90 112H220Q245 114 290 156Q355 165 362 190V220Z','M72 156Q78 126 95 121H160V156ZM168 121H218Q238 124 272 156H168Z']
+const rides = {saloon:'Falkner sports saloon', super:'Veloce supercar', suv:'Tundra 4x4'};
+const cars = {
+  saloon:{r:33, y:222, a:98, b:304, body:'M24 222L26 184Q28 170 48 167L96 161C122 138 144 118 184 116H228C258 117 282 140 304 158C340 163 368 170 376 186L380 210L372 222H341A37 37 0 0 0 267 222H135A37 37 0 0 0 61 222Z', glass:'M112 161C134 141 154 125 186 124H198V161ZM207 124H227C252 126 270 142 288 161H207Z'},
+  super:{r:35, y:221, a:96, b:308, body:'M20 221L22 178L40 170L104 164C140 144 170 132 206 132C244 133 268 156 290 172C335 178 372 190 386 208L382 221H347A39 39 0 0 0 269 221H135A39 39 0 0 0 57 221Z', glass:'M150 162C170 148 188 141 207 141C232 142 250 158 264 170L176 168Z'},
+  suv:{r:40, y:218, a:100, b:302, body:'M34 214V130Q36 106 62 104H236Q250 105 262 120L292 154L362 164Q374 168 374 182V214H346A44 44 0 0 0 258 214H144A44 44 0 0 0 56 214Z', glass:'M50 118H110V154H50ZM120 118H180V154H120ZM190 118H236L272 154H190Z'}
 };
-const wheel = x => `<circle cx="${x}" cy="220" r="37" fill="#20262b"/><circle cx="${x}" cy="220" r="30" fill="#0b0d0f"/><circle cx="${x}" cy="220" r="22" fill="#c5ccd1"/><path d="M${x} 199V241M${x-20} 214L${x+20} 226M${x-12} 237L${x+12} 203M${x+12} 237L${x-12} 203M${x+20} 214L${x-20} 226" stroke="#3b434a" stroke-width="3"/><circle cx="${x}" cy="220" r="6" fill="#59636b"/>`;
-const carArt = (c, type = 'saloon') => `<defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
-<rect width="400" height="320" fill="#39434b"/><path d="M0 40H400M0 80H400M0 120H400M0 160H400" stroke="#46525b" stroke-width="3"/><rect x="60" y="14" width="280" height="10" rx="5" fill="#eaf6ff"/><rect y="236" width="400" height="84" fill="#737b80"/><ellipse cx="203" cy="256" rx="180" ry="10" fill="#0006"/>
-<g id="car"><path d="${shapes[type][0]}" fill="${c}"/><path d="${shapes[type][0]}" fill="url(#shine)" stroke="#111" stroke-width="2"/>
-<path d="${shapes[type][1]}" fill="#1c2a36" stroke="#cfd6da" stroke-width="2"/><path d="M60 190Q200 178 355 192M160 160V214M235 160V214" fill="none" stroke="#0007" stroke-width="2"/>
-<path d="M170 172h16M245 172h16" stroke="#e8edf0" stroke-width="4" stroke-linecap="round"/><path d="M280 155l18-3v11h-14Z" fill="${c}" stroke="#111"/>
-<path d="M340 178L368 184L370 192L342 188Z" fill="#fff6c8"/><path d="M${type === 'hatch' ? 51 : 31} 180h16v10h-16Z" fill="#e3261b"/><path d="M60 214H350" stroke="#111" stroke-width="8"/>
-${wheel(104)}${wheel(300)}</g>`;
+const wheel = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0c0d0e"/><circle cx="${x}" cy="${y}" r="${r-4}" fill="none" stroke="#2c3135" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="#c5ccd1"/><circle cx="${x}" cy="${y}" r="${r*.56}" fill="#23282c"/>` +
+  [0,72,144,216,288].map(d => `<path transform="rotate(${d} ${x} ${y})" d="M${x-3} ${y}L${x-6} ${y-r*.66}H${x+6}L${x+3} ${y}Z" fill="#c5ccd1"/>`).join('') + `<circle cx="${x}" cy="${y}" r="6" fill="#e8edf0" stroke="#333"/>`;
+const carArt = (c, type) => { const k = cars[type] || cars.saloon; return `<defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#9fc4dc"/><stop offset=".45" stop-color="#22333f"/><stop offset="1" stop-color="#0b1116"/></linearGradient><radialGradient id="room" cx=".5" cy=".2" r=".9"><stop stop-color="#6a7884"/><stop offset="1" stop-color="#1b2127"/></radialGradient></defs>
+<rect width="400" height="320" fill="url(#room)"/><rect y="240" width="400" height="80" fill="#3b4045"/><path d="M0 240H400" stroke="#aab4bc" stroke-opacity=".4"/><ellipse cx="200" cy="258" rx="188" ry="9" fill="#0008"/>
+<g id="car"><path d="${k.body}" fill="${c}"/><path d="${k.body}" fill="url(#shine)" stroke="#0a0a0a" stroke-width="1.5"/>
+<path d="${k.glass}" fill="url(#glass)" stroke="#111" stroke-width="3"/><path d="M42 183Q200 170 366 184" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+<path d="M140 ${k.y-6}H262" stroke="#111" stroke-width="7"/><path d="M196 ${type === 'super' ? 172 : 160}V${k.y-12}" stroke="#0008" stroke-width="1.5"/><path d="M206 178h16" stroke="#dde3e7" stroke-width="4" stroke-linecap="round"/>
+<path d="M352 ${type === 'super' ? 192 : 176}l20 6 2 9-22-5Z" fill="#f4fbff" stroke="#667"/><path d="M${type === 'suv' ? 35 : 25} 180h15v9h-15Z" fill="#e3261b"/>
+${wheel(k.a,k.y,k.r)}${wheel(k.b,k.y,k.r)}</g>`; };
 const order = ['block','pistons','head','belt','plugs','battery'];
 // faulty part, then what each useful inspection shows
 const jobs = [
@@ -120,54 +127,60 @@ function rack(){
   });
 }
 const use = id => lcd(tools[id][0] + ' ready. Tap a part.');
-function drawMine(){
-  const own = s.own || [];
-  const on = id => trial.includes(id) || (own.includes(id) && !paints[id]);
-  const paint = trial.find(id => paints[id]);
-  let art = carArt(paint ? paints[paint] : s.paint || '#7d8790', s.ride);
-  if (on('wheels')) art = art.replaceAll('#c5ccd1','#f2b705');
-  if (on('spoiler')) art += `<g transform="translate(${{saloon:'0 0',coupe:'4 2',hatch:'28 -52'}[s.ride]})"><path d="M32 148H88L82 156H40ZM48 156V166M72 156V164" fill="#111" stroke="#111" stroke-width="4"/></g>`;
-  if (on('turbo')) art += '<text x="240" y="195">TURBO</text>';
-  $('scene').innerHTML = art;
-  $('rack').hidden = $('lcd').hidden = true;
-  $('game').textContent = '';
-  $('stats').textContent = 'Cash £' + s.cash;
-  text('h2','My project car');
-  text('p','Tap anything to try it for free. Buy it only if you like it.');
-  upgrades.forEach(([id,name,price]) => {
-    const has = own.includes(id);
-    button((trial.includes(id) ? 'Trying: ' : 'Try: ') + name + (has ? ' (owned)' : ''), () => {
-      if (trial.includes(id)) trial = trial.filter(t => t !== id);
-      else {
-        if (paints[id]) trial = trial.filter(t => !paints[t]);
-        trial.push(id); preview(id);
-      }
-      say(''); draw();
-    });
-    if (!trial.includes(id)) return;
-    if (!has) button('Buy ' + name.toLowerCase() + ', £' + price, () => {
-      if (s.cash < price) return say('You need £' + price + '. Fix more cars.');
-      s.cash -= price; s.own = [...own, id];
-      if (paints[id]) s.paint = paints[id];
-      sound(1000,.25,'square'); say(name + ' bought.'); draw(); save();
-    });
-    else if (paints[id] && s.paint !== paints[id]) button('Use ' + name.toLowerCase(), () => { s.paint = paints[id]; say(name + ' applied.'); draw(); save(); });
+const upgrades = [['#c4211b','Red paint',150],['#6b2fb3','Purple paint',150],['#14181c','Black paint',150],['wheels','Gold wheels',250],['spoiler','Spoiler',300],['turbo','Turbo',600]];
+let mine = false, cart = [], picking = null;
+function grid(items){
+  const box = document.createElement('div'); box.className = 'grid'; $('game').append(box);
+  items.forEach(([label, picked, action]) => {
+    const b = document.createElement('button'); b.textContent = label; b.onclick = action;
+    if (picked) b.className = 'picked';
+    box.append(b);
   });
-  if (on('turbo')) button('Rev the engine', () => preview('turbo'));
-  button('Back to the workshop', () => { mine = false; trial = []; say(''); draw(); });
 }
-let picking = null;
+function screen(art){
+  $('scene').innerHTML = art; $('rack').hidden = $('lcd').hidden = true; $('game').textContent = '';
+}
 function pick(){
   const type = picking || 'saloon';
-  $('scene').innerHTML = carArt('#2f6fd3', type);
-  $('rack').hidden = $('lcd').hidden = true;
-  $('game').textContent = '';
+  screen(carArt('#1f5fc4', type));
   $('stats').textContent = 'Choose your free starter car';
-  Object.entries(rides).forEach(([id,name]) => button((id === type ? '✓ ' : '') + name, () => { picking = id; sound(400,.3,'triangle'); draw(); }));
-  button('Keep the ' + rides[type], () => { s.ride = type; s.paint = '#2f6fd3'; picking = null; say(rides[type] + ' is yours.'); draw(); save(); });
+  grid(Object.entries(rides).map(([id,name]) => [name, id === type, () => { picking = id; sound(400,.3,'triangle'); draw(); }]));
+  button('Start with the ' + rides[type], () => { s.ride = type; picking = null; say(''); draw(); save(); });
+  $('game').lastChild.className = 'pay';
+}
+function drawMine(){
+  const own = s.own || [];
+  const on = id => cart.includes(id) || own.includes(id);
+  let art = carArt(cart.find(id => id[0] === '#') || s.paint || '#1f5fc4', s.ride);
+  if (on('wheels')) art = art.replaceAll('#c5ccd1','#e8b12a');
+  if (on('spoiler')) art += `<path transform="translate(0 ${{saloon:0,super:3,suv:-60}[s.ride]})" d="M24 150H74L68 158H32ZM38 158V170M62 158V167" fill="#111" stroke="#111" stroke-width="4"/>`;
+  if (on('turbo')) art += '<text x="166" y="196">TURBO</text>';
+  screen(art);
+  $('stats').textContent = 'Cash £' + s.cash;
+  text('h2', rides[s.ride]);
+  text('p','Tap to try things on, then pay once.');
+  grid(upgrades.map(([id,name,price]) => [name + (own.includes(id) ? ', owned' : ', £' + price), cart.includes(id) || (own.includes(id) && (id[0] !== '#' || s.paint === id)), () => {
+    if (own.includes(id) && id[0] !== '#') return say(name + ' is already fitted.');
+    if (cart.includes(id)) cart = cart.filter(x => x !== id);
+    else {
+      if (id[0] === '#') cart = cart.filter(x => x[0] !== '#');
+      cart.push(id); sound(id === 'turbo' ? 80 : 500, id === 'turbo' ? 1.8 : .3, id === 'turbo' ? 'sawtooth' : 'triangle');
+    }
+    say(''); draw();
+  }]));
+  if (cart.length) {
+    const total = upgrades.reduce((sum,[id,,price]) => sum + (cart.includes(id) && !own.includes(id) ? price : 0), 0);
+    button(total ? 'Pay £' + total : 'Apply', () => {
+      if (s.cash < total) return say('You need £' + (total - s.cash) + ' more. Fix more cars.');
+      s.cash -= total; s.paint = cart.find(id => id[0] === '#') || s.paint;
+      s.own = [...new Set([...own, ...cart])]; cart = []; sound(1000,.25,'square'); say('Done. Looking good.'); draw(); save();
+    });
+    $('game').lastChild.className = 'pay';
+  }
+  button('Back to the workshop', () => { mine = false; cart = []; say(''); draw(); });
 }
 function draw(){
-  if (!s.ride || picking) return pick();
+  if (!rides[s.ride]) return pick();
   if (mine) return drawMine();
   const building = s.built < order.length, j = jobs[s.job % jobs.length];
   $('stats').textContent = rank() + '. Cash £' + s.cash + ', jobs ' + s.job + ', streak ' + s.streak;
@@ -177,7 +190,7 @@ function draw(){
   if (!building && !open) {
     $('scene').innerHTML = carArt(j[1], Object.keys(rides)[s.job % 3]);
     text('h2', j[0]); text('p', j[2]);
-    button('My project car', () => { mine = true; say(''); draw(); });
+    button('Customise my car', () => { mine = true; say(''); draw(); });
     button('Try the ignition', () => { [0,180,360].forEach(d => setTimeout(() => sound(55,.12,'square'), d)); say(j[2]); });
     button('Open the hood', () => { sound(180,.2,'triangle'); open = true; say(''); lcd('Pick a tool.'); draw(); });
   } else {
