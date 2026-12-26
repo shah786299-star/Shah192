@@ -23,7 +23,7 @@
   #car{animation:drive 1s ease-out}
   @keyframes drive{from{transform:translateX(-420px)}}
   @media (prefers-reduced-motion:reduce){#car{animation:none}}
-  #rack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;margin-top:10px;border-radius:14px;background:repeating-radial-gradient(circle at 8px 8px,#0006 0 2px,#8a5a33 3px 16px)}
+  #rack{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;margin-top:10px;border-radius:14px;background:repeating-radial-gradient(circle at 8px 8px,#0006 0 2px,#8a5a33 3px 16px)}
   #rack button{margin:0;padding:8px 2px;text-align:center;font-size:.75rem;background:#e8edf0;color:#18222b}
   #rack button.on{border-color:#ffd23f;background:#ffd23f}
   #rack svg{display:block;width:34px;height:34px;margin:auto;fill:none;stroke:#18222b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -63,15 +63,15 @@ const cars = {
   super:{r:35, y:221, a:96, b:308, body:'M20 221L22 178L40 170L104 164C140 144 170 132 206 132C244 133 268 156 290 172C335 178 372 190 386 208L382 221H347A39 39 0 0 0 269 221H135A39 39 0 0 0 57 221Z', glass:'M150 162C170 148 188 141 207 141C232 142 250 158 264 170L176 168Z'},
   suv:{r:40, y:218, a:100, b:302, body:'M34 214V130Q36 106 62 104H236Q250 105 262 120L292 154L362 164Q374 168 374 182V214H346A44 44 0 0 0 258 214H144A44 44 0 0 0 56 214Z', glass:'M50 118H110V154H50ZM120 118H180V154H120ZM190 118H236L272 154H190Z'}
 };
-const wheel = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0c0d0e"/><circle cx="${x}" cy="${y}" r="${r-4}" fill="none" stroke="#2c3135" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="#c5ccd1"/><circle cx="${x}" cy="${y}" r="${r*.56}" fill="#23282c"/>` +
+const wheel = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0c0d0e"/><circle cx="${x}" cy="${y}" r="${r-4}" fill="none" stroke="#2c3135" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="#c5ccd1"/><circle cx="${x}" cy="${y}" r="${r*.56}" fill="#23282c"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#6f777e"/><path d="M${x+r*.2} ${y-r*.42}a${r*.46} ${r*.46} 0 0 1 ${r*.24} ${r*.55}" fill="none" stroke="#d3231a" stroke-width="7"/>` +
   [0,72,144,216,288].map(d => `<path transform="rotate(${d} ${x} ${y})" d="M${x-3} ${y}L${x-6} ${y-r*.66}H${x+6}L${x+3} ${y}Z" fill="#c5ccd1"/>`).join('') + `<circle cx="${x}" cy="${y}" r="6" fill="#e8edf0" stroke="#333"/>`;
 const carArt = (c, type) => { const k = cars[type] || cars.saloon; return `<defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#9fc4dc"/><stop offset=".45" stop-color="#22333f"/><stop offset="1" stop-color="#0b1116"/></linearGradient><radialGradient id="room" cx=".5" cy=".2" r=".9"><stop stop-color="#6a7884"/><stop offset="1" stop-color="#1b2127"/></radialGradient></defs>
 <rect width="400" height="320" fill="url(#room)"/><rect y="240" width="400" height="80" fill="#3b4045"/><path d="M0 240H400" stroke="#aab4bc" stroke-opacity=".4"/><ellipse cx="200" cy="258" rx="188" ry="9" fill="#0008"/>
-<g id="car"><path d="${k.body}" fill="${c}"/><path d="${k.body}" fill="url(#shine)" stroke="#0a0a0a" stroke-width="1.5"/>
+<g id="car"><g id="body"><path d="${k.body}" fill="${c}"/><path d="${k.body}" fill="url(#shine)" stroke="#0a0a0a" stroke-width="1.5"/>
 <path d="${k.glass}" fill="url(#glass)" stroke="#111" stroke-width="3"/><path d="M42 183Q200 170 366 184" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-<path d="M140 ${k.y-6}H262" stroke="#111" stroke-width="7"/><path d="M196 ${type === 'super' ? 172 : 160}V${k.y-12}" stroke="#0008" stroke-width="1.5"/><path d="M206 178h16" stroke="#dde3e7" stroke-width="4" stroke-linecap="round"/>
+<path d="M${k.a-k.r-7} ${k.y}a${k.r+7} ${k.r+7} 0 0 1 ${2*k.r+14} 0M${k.b-k.r-7} ${k.y}a${k.r+7} ${k.r+7} 0 0 1 ${2*k.r+14} 0" fill="none" stroke="#111" stroke-width="5"/><path d="M366 196h18M368 202h15" stroke="#111" stroke-width="3"/><path d="M262 160l20-4 3 11-18 1Z" fill="${c}" stroke="#111" stroke-width="2"/><path d="M26 ${k.y-12}h14" stroke="#aab" stroke-width="6" stroke-linecap="round"/><path d="M140 ${k.y-6}H262" stroke="#111" stroke-width="7"/><path d="M196 ${type === 'super' ? 172 : 160}V${k.y-12}" stroke="#0008" stroke-width="1.5"/><path d="M206 178h16" stroke="#dde3e7" stroke-width="4" stroke-linecap="round"/>
 <path d="M352 ${type === 'super' ? 192 : 176}l20 6 2 9-22-5Z" fill="#f4fbff" stroke="#667"/><path d="M${type === 'suv' ? 35 : 25} 180h15v9h-15Z" fill="#e3261b"/>
-${wheel(k.a,k.y,k.r)}${wheel(k.b,k.y,k.r)}</g>`; };
+</g>${wheel(k.a,k.y,k.r)}${wheel(k.b,k.y,k.r)}</g>`; };
 const order = ['block','pistons','head','belt','plugs','battery'];
 // faulty part, then what each useful inspection shows
 const jobs = [
@@ -86,15 +86,42 @@ const jobs = [
 ];
 let s = {built:0, job:0, cash:0, tries:0, streak:0, tools:false};
 let ac, bolts = 0;
+function tone(freq, at, secs, type, vol, to){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, at);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, at + secs);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + secs);
+  o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + secs);
+}
+function noise(at, secs, freq, vol){
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * secs), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  n.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + secs);
+  n.connect(f); f.connect(g); g.connect(ac.destination); n.start(at);
+}
+function engine(at){
+  const loud = (s.own || []).includes('exhaust');
+  let t = 0;
+  while (t < 2.4) {
+    const rev = t < .3 ? t / .3 * .4 : t < 1.2 ? .4 + (t - .3) / .9 * .6 : Math.max(.1, 1 - (t - 1.2));
+    const rate = 24 + rev * 75, vol = (loud ? .3 : .18) * (t > 2 ? (2.4 - t) / .4 + .05 : 1);
+    tone(loud ? 62 : 85, at + t, .07, 'sawtooth', vol, 40);
+    noise(at + t, .05, 250 + rev * 900, vol);
+    t += 1 / rate;
+  }
+  if ((s.own || []).includes('turbo')) { tone(900, at + .4, .9, 'sine', .04, 3800); noise(at + 1.35, .35, 3000, .25); }
+}
 function sound(freq, secs, type){
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    o.frequency.exponentialRampToValueAtTime(freq * 1.8, t + secs);
-    g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + secs);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + secs);
+    const t = ac.currentTime;
+    if (freq < 100 && secs > 1) engine(t);
+    else if (freq < 100) { tone(70, t, secs, 'square', .15, 45); noise(t, secs, 500, .2); }
+    else if (type === 'sawtooth') for (let i = 0; i < 7; i++) noise(t + i * .045, .02, 2600, .6);
+    else tone(freq, t, secs, type, .1);
   } catch (e) {}
 }
 let open = false, sel = null, seen = new Set();
@@ -111,6 +138,7 @@ async function save(){
 const say = t => $('say').textContent = t;
 const tools = {
   inspect:['Inspect','M15 5a10 10 0 1 0 .1 0M22 22l10 10'],
+  meter:['Multimeter','M7 4h22v28H7zM11 8h14v7H11zM18 20a4 4 0 1 0 .1 0M13 32v3M23 32v3'],
   ratchet:['Ratchet','M25 4a7 7 0 1 0 .1 0M21 15L6 31M25 9v4'],
   part:['New part','M4 11l14-7 14 7v15l-14 7-14-7zM4 11l14 7 14-7M18 18v15']
 };
@@ -127,7 +155,13 @@ function rack(){
   });
 }
 const use = id => lcd(tools[id][0] + ' ready. Tap a part.');
-const upgrades = [['#c4211b','Red paint',150],['#6b2fb3','Purple paint',150],['#14181c','Black paint',150],['wheels','Gold wheels',250],['spoiler','Spoiler',300],['turbo','Turbo',600]];
+const upgrades = [
+  ['#c4211b','Red paint',150],['#14181c','Black paint',150],['#e9edf0','White paint',150],['#12795a','Green paint',150],['#6b2fb3','Purple paint',150],
+  ['r#e8b12a','Gold wheels',250],['r#4a5056','Black wheels',250],['r#d3362c','Red wheels',250],
+  ['tint','Dark tint',120],['stripes','Racing stripes',180],['spoiler','Spoiler',300],['neon','Neon underglow',400],
+  ['exhaust','Sport exhaust',300,15],['tune','Engine tune',450,35],['turbo','Turbo',600,70],['low','Lowered suspension',350,0],['tyres','Sport tyres',250,0]
+];
+const group = id => id[0] === '#' ? 'paint' : id[0] === 'r' && id[1] === '#' ? 'rim' : id;
 let mine = false, cart = [], picking = null;
 function grid(items){
   const box = document.createElement('div'); box.className = 'grid'; $('game').append(box);
@@ -149,31 +183,47 @@ function pick(){
   $('game').lastChild.className = 'pay';
 }
 function drawMine(){
-  const own = s.own || [];
+  const own = [...new Set((s.own || []).map(id => id === 'wheels' ? 'r#e8b12a' : id))];
+  const rim = cart.find(id => group(id) === 'rim') || s.rim;
   const on = id => cart.includes(id) || own.includes(id);
-  let art = carArt(cart.find(id => id[0] === '#') || s.paint || '#1f5fc4', s.ride);
-  if (on('wheels')) art = art.replaceAll('#c5ccd1','#e8b12a');
-  if (on('spoiler')) art += `<path transform="translate(0 ${{saloon:0,super:3,suv:-60}[s.ride]})" d="M24 150H74L68 158H32ZM38 158V170M62 158V167" fill="#111" stroke="#111" stroke-width="4"/>`;
-  if (on('turbo')) art += '<text x="166" y="196">TURBO</text>';
+  let art = carArt(cart.find(id => group(id) === 'paint') || s.paint || '#1f5fc4', s.ride);
+  if (rim) art = art.replaceAll('#c5ccd1', rim.slice(1));
+  if (on('tint')) art = art.replaceAll('#9fc4dc','#1a242c');
   screen(art);
-  $('stats').textContent = 'Cash £' + s.cash;
-  text('h2', rides[s.ride]);
-  text('p','Tap to try things on, then pay once.');
-  grid(upgrades.map(([id,name,price]) => [name + (own.includes(id) ? ', owned' : ', £' + price), cart.includes(id) || (own.includes(id) && (id[0] !== '#' || s.paint === id)), () => {
-    if (own.includes(id) && id[0] !== '#') return say(name + ' is already fitted.');
-    if (cart.includes(id)) cart = cart.filter(x => x !== id);
-    else {
-      if (id[0] === '#') cart = cart.filter(x => x[0] !== '#');
-      cart.push(id); sound(id === 'turbo' ? 80 : 500, id === 'turbo' ? 1.8 : .3, id === 'turbo' ? 'sawtooth' : 'triangle');
-    }
-    say(''); draw();
-  }]));
+  const car = $('scene').querySelector('#car');
+  const body = car.querySelector('#body');
+  const add = (markup, under) => (under ? car : body).insertAdjacentHTML(under ? 'afterbegin' : 'beforeend', markup);
+  if (on('stripes')) add('<path d="M44 192H128M272 192H368M140 196H262" stroke="#fff" stroke-width="5"/>');
+  if (on('spoiler')) add(`<path transform="translate(0 ${{saloon:0,super:3,suv:-60}[s.ride]})" d="M24 150H74L68 158H32ZM38 158V170M62 158V167" fill="#111" stroke="#111" stroke-width="4"/>`);
+  if (on('neon')) add('<ellipse cx="200" cy="255" rx="150" ry="8" fill="#22e0ff" opacity=".75"/>', true);
+  if (on('low')) body.setAttribute('transform', 'translate(0 7)');
+  if (on('turbo')) add('<text x="166" y="196">TURBO</text>');
+  const hp = {saloon:220, super:420, suv:260}[s.ride] + upgrades.reduce((n,u) => n + (on(u[0]) && u[3] ? u[3] : 0), 0);
+  const secs = ({saloon:1500, super:1350, suv:2100}[s.ride] / hp * (on('tyres') ? .92 : 1) * (on('low') ? .97 : 1)).toFixed(1);
+  $('stats').textContent = 'Cash £' + s.cash + '. ' + hp + ' hp, 0 to 60 in ' + secs + ' s';
+  button('Rev and test drive', () => {
+    sound(80, 2, 'sawtooth');
+    car.animate?.([{transform:'none'},{transform:'translateX(-8px)', offset:.3},{transform:'translateX(440px)', offset:.7},{transform:'translateX(-440px)', offset:.71},{transform:'none'}], {duration:2600, easing:'ease-in-out'});
+  });
+  [['Looks', u => u[3] === undefined], ['Performance', u => u[3] !== undefined]].forEach(([title, fits]) => {
+    text('h3', title);
+    grid(upgrades.filter(fits).map(([id,name,price]) => {
+      const has = own.includes(id), used = s.paint === id || s.rim === id, swap = group(id) !== id;
+      return [name + (has ? ', owned' : ', £' + price), cart.includes(id) || (has && (!swap || used)), () => {
+        if (has && !swap) return say(name + ' is already fitted.');
+        if (cart.includes(id)) cart = cart.filter(x => x !== id);
+        else { cart = cart.filter(x => group(x) !== group(id)); cart.push(id); sound(500,.2,'triangle'); }
+        say(''); draw();
+      }];
+    }));
+  });
   if (cart.length) {
-    const total = upgrades.reduce((sum,[id,,price]) => sum + (cart.includes(id) && !own.includes(id) ? price : 0), 0);
+    const total = upgrades.reduce((n,u) => n + (cart.includes(u[0]) && !own.includes(u[0]) ? u[2] : 0), 0);
     button(total ? 'Pay £' + total : 'Apply', () => {
       if (s.cash < total) return say('You need £' + (total - s.cash) + ' more. Fix more cars.');
-      s.cash -= total; s.paint = cart.find(id => id[0] === '#') || s.paint;
-      s.own = [...new Set([...own, ...cart])]; cart = []; sound(1000,.25,'square'); say('Done. Looking good.'); draw(); save();
+      s.cash -= total;
+      s.paint = cart.find(id => group(id) === 'paint') || s.paint; s.rim = cart.find(id => group(id) === 'rim') || s.rim;
+      s.own = [...new Set([...own, ...cart])]; cart = []; sound(1000,.25,'square'); say('Fitted. Take it for a drive.'); draw(); save();
     });
     $('game').lastChild.className = 'pay';
   }
@@ -239,9 +289,13 @@ function tap(p, name, g){
   sel = p;
   $('scene').querySelectorAll('.part').forEach(e => e.classList.toggle('sel', e === g));
   $('scene').querySelectorAll('.bolt').forEach(b => b.remove());
+  const good = {battery:'12.6 V', alt:'14.2 V charging', starter:'12.4 V, spins freely', fuses:'0.1 Ω, all fuses pass', pump:'12.2 V, pump runs', relay:'12.3 V out, clicks', rad:'12.4 V, fan spins'};
   if (tool === 'inspect') {
     seen.add(p); sound(900,.06,'sine');
-    lcd(name + ': ' + (j[4][p] || 'Looks fine.'));
+    lcd(name + ': ' + (good[p] ? 'Looks normal. Test it with the multimeter.' : j[4][p] || 'Looks fine.'));
+  } else if (tool === 'meter') {
+    seen.add(p); sound(good[p] && j[4][p] ? 220 : 1500,.3,'square');
+    lcd(good[p] ? '⎓ ' + name + ': ' + (j[4][p] || good[p]) : 'No electrical test point on the ' + name.toLowerCase() + '.');
   } else if (tool === 'ratchet') { addBolts(g); lcd('Tap each bolt to undo it.'); }
   else if (tool === 'part') {
     if (p !== off) return lcd('Remove the old part with the ratchet first.');
