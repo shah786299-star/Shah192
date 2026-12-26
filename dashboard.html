@@ -118,31 +118,48 @@ function use(id){
   else lcd(tools[id][0] + ' ready. Tap a part.');
 }
 const upgrades = [['red','Red paint',150],['purple','Purple paint',150],['wheels','Gold wheels',250],['spoiler','Spoiler',300],['turbo','Turbo',600]];
-let mine = false;
+let mine = false, trial = [];
+const paints = {red:'#d33b2f', purple:'#8a4fbf'};
+function preview(id){
+  if (id === 'turbo') { sound(80,1.8,'sawtooth'); setTimeout(() => sound(900,.5,'sine'), 500); }
+  else if (id === 'wheels') sound(1200,.4,'sine');
+  else sound(400,.3,'triangle');
+}
 function drawMine(){
   const own = s.own || [];
-  let art = carArt(s.paint || '#7d8790');
-  if (own.includes('wheels')) art = art.replaceAll('#c5ccd1','#f2b705');
-  if (own.includes('spoiler')) art += '<path d="M48 162H105L98 173H55ZM62 172V183M90 172V183" fill="#111" stroke="#111" stroke-width="5"/>';
-  if (own.includes('turbo')) art += '<text x="240" y="195">TURBO</text>';
+  const on = id => trial.includes(id) || (own.includes(id) && !paints[id]);
+  const paint = trial.find(id => paints[id]);
+  let art = carArt(paint ? paints[paint] : s.paint || '#7d8790');
+  if (on('wheels')) art = art.replaceAll('#c5ccd1','#f2b705');
+  if (on('spoiler')) art += '<path d="M48 162H105L98 173H55ZM62 172V183M90 172V183" fill="#111" stroke="#111" stroke-width="5"/>';
+  if (on('turbo')) art += '<text x="240" y="195">TURBO</text>';
   $('scene').innerHTML = art;
   $('rack').hidden = $('lcd').hidden = true;
   $('game').textContent = '';
   $('stats').textContent = 'Cash £' + s.cash;
   text('h2','My project car');
+  text('p','Tap anything to try it for free. Buy it only if you like it.');
   upgrades.forEach(([id,name,price]) => {
-    const has = own.includes(id), paint = id === 'red' || id === 'purple';
-    button(name + (has ? (paint ? ' (owned, tap to use)' : ' (fitted)') : ', £' + price), () => {
-      if (!has) {
-        if (s.cash < price) return say('You need £' + price + '. Fix more cars.');
-        s.cash -= price; s.own = [...own, id];
+    const has = own.includes(id);
+    button((trial.includes(id) ? 'Trying: ' : 'Try: ') + name + (has ? ' (owned)' : ''), () => {
+      if (trial.includes(id)) trial = trial.filter(t => t !== id);
+      else {
+        if (paints[id]) trial = trial.filter(t => !paints[t]);
+        trial.push(id); preview(id);
       }
-      if (paint) s.paint = id === 'red' ? '#d33b2f' : '#8a4fbf';
-      sound(500,.3,'triangle'); say(name + ' on your car.'); draw(); save();
+      say(''); draw();
     });
+    if (!trial.includes(id)) return;
+    if (!has) button('Buy ' + name.toLowerCase() + ', £' + price, () => {
+      if (s.cash < price) return say('You need £' + price + '. Fix more cars.');
+      s.cash -= price; s.own = [...own, id];
+      if (paints[id]) s.paint = paints[id];
+      sound(1000,.25,'square'); say(name + ' bought.'); draw(); save();
+    });
+    else if (paints[id] && s.paint !== paints[id]) button('Use ' + name.toLowerCase(), () => { s.paint = paints[id]; say(name + ' applied.'); draw(); save(); });
   });
-  if (own.includes('turbo')) button('Rev the engine', () => sound(80,1.8,'sawtooth'));
-  button('Back to the workshop', () => { mine = false; say(''); draw(); });
+  if (on('turbo')) button('Rev the engine', () => preview('turbo'));
+  button('Back to the workshop', () => { mine = false; trial = []; say(''); draw(); });
 }
 function draw(){
   if (mine) return drawMine();
