@@ -41,12 +41,12 @@ const db = window.supabase.createClient('https://skozoybyyvwxgfxbnuxu.supabase.c
 const $ = id => document.getElementById(id);
 const leave = () => location.replace('index.html');
 
-const BAY = `<rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="#59636b" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="#222" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="#222" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="#6d767d" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="#9aa4ab" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="#b9c1c7" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="#2456a6" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="#222" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g>`;
+const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
 const carArt = c => `<rect width="400" height="320" fill="#8fc4e8"/><rect y="235" width="400" height="85" fill="#59636b"/>
 <g id="car"><path d="M45 225V180Q55 160 100 155L140 105Q150 95 170 95H255Q272 95 285 110L320 155Q360 162 362 190V225Z" fill="${c}" stroke="#111" stroke-width="3"/>
 <path d="M150 112H203V152H118ZM215 112H260L298 152H215Z" fill="#cfeaff" stroke="#111" stroke-width="3"/>
 <circle cx="110" cy="227" r="32" fill="#15191d"/><circle cx="110" cy="227" r="14" fill="#c5ccd1"/><circle cx="297" cy="227" r="32" fill="#15191d"/><circle cx="297" cy="227" r="14" fill="#c5ccd1"/>
-<ellipse cx="354" cy="182" rx="7" ry="11" fill="#fff6b0"/></g>`;
+<path d="M60 178Q120 165 200 168T352 186" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5"/><path d="M210 160V218M150 160V218" stroke="#0006" stroke-width="2"/><ellipse cx="200" cy="262" rx="170" ry="9" fill="#0004"/><ellipse cx="354" cy="182" rx="7" ry="11" fill="#fff6b0"/></g>`;
 const order = ['block','pistons','head','belt','plugs','battery'];
 // faulty part, then what each useful inspection shows
 const jobs = [
@@ -60,6 +60,18 @@ const jobs = [
  ['Sports coupe','#222a35','The headlights are completely dead.','fuses',{fuses:'The headlight fuse is blown.',battery:'Healthy.'}]
 ];
 let s = {built:0, job:0, cash:0, tries:0, streak:0, tools:false};
+let ac, bolts = 0;
+function sound(freq, secs, type){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.8, t + secs);
+    g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + secs);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + secs);
+  } catch (e) {}
+}
 let open = false, sel = null, seen = new Set();
 const rank = () => s.job >= 15 ? 'Master mechanic' : s.job >= 5 ? 'Mechanic' : 'Apprentice';
 function button(text, action){
@@ -79,7 +91,8 @@ function draw(){
   if (!building && !open) {
     $('scene').innerHTML = carArt(j[1]);
     text('h2', j[0]); text('p', j[2]);
-    button('Open the hood', () => { open = true; say(''); draw(); });
+    button('Try the ignition', () => { [0,180,360].forEach(d => setTimeout(() => sound(55,.12,'square'), d)); say(j[2]); });
+    button('Open the hood', () => { sound(180,.2,'triangle'); open = true; say(''); draw(); });
   } else {
     $('scene').innerHTML = BAY;
     $('scene').querySelectorAll('.part').forEach(g => {
@@ -98,7 +111,10 @@ function draw(){
       else {
         const name = $('scene').querySelector('.sel').getAttribute('aria-label');
         text('p', name + ': ' + (j[4][sel] || 'Looks fine.'));
-        button('Replace ' + name.toLowerCase(), () => replace(j));
+        button(bolts < 3 ? 'Undo bolt ' + (bolts + 1) + ' of 3' : 'Fit new ' + name.toLowerCase(), () => {
+          if (bolts < 3) { bolts++; sound(420,.15,'sawtooth'); draw(); }
+          else { bolts = 0; replace(j); }
+        });
       }
     }
   }
@@ -110,9 +126,9 @@ function draw(){
 function tap(p, name){
   if (s.built < order.length) {
     if (p !== order[s.built]) return say('That doesn’t go in yet.');
-    s.built++; say(s.built === order.length ? 'Vroom! Your first customer is here.' : name + ' fitted.');
+    s.built++; sound(s.built === order.length ? 70 : 500, s.built === order.length ? 1.5 : .1, 'sawtooth'); say(s.built === order.length ? 'Vroom! Your first customer is here.' : name + ' fitted.');
     draw(); save();
-  } else { sel = p; seen.add(p); say(''); draw(); }
+  } else { bolts = 0; sound(900,.06,'sine'); sel = p; seen.add(p); say(''); draw(); }
 }
 function replace(j){
   if (sel !== j[3]) { s.tries++; s.streak = 0; say('That didn’t fix it. Keep checking.'); save(); return; }
@@ -120,7 +136,7 @@ function replace(j){
   if (!s.tries) pay += Math.min(s.streak++, 5) * 10;
   if (s.tools) pay = Math.round(pay * 1.5);
   s.cash += pay; s.job++; s.tries = 0; open = false; sel = null; seen = new Set();
-  say('Fixed! You earned £' + pay + '.'); draw(); save();
+  sound(70,1.6,'sawtooth'); say('The engine roars into life! You earned £' + pay + '.'); draw(); save();
 }
 db.auth.getUser().then(({data}) => {
   if (!data.user) return leave();
