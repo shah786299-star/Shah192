@@ -117,7 +117,35 @@ function use(id){
   if (id === 'scanner') lcd(open ? 'FAULT CODE: ' + (byEye.includes(j[3]) ? 'mechanical. Try the torch.' : 'electrical. Try the multimeter.') : 'Open the hood to plug in.');
   else lcd(tools[id][0] + ' ready. Tap a part.');
 }
+const upgrades = [['red','Red paint',150],['purple','Purple paint',150],['wheels','Gold wheels',250],['spoiler','Spoiler',300],['turbo','Turbo',600]];
+let mine = false;
+function drawMine(){
+  const own = s.own || [];
+  let art = carArt(s.paint || '#7d8790');
+  if (own.includes('wheels')) art = art.replaceAll('#c5ccd1','#f2b705');
+  if (own.includes('spoiler')) art += '<path d="M48 162H105L98 173H55ZM62 172V183M90 172V183" fill="#111" stroke="#111" stroke-width="5"/>';
+  if (own.includes('turbo')) art += '<text x="240" y="195">TURBO</text>';
+  $('scene').innerHTML = art;
+  $('rack').hidden = $('lcd').hidden = true;
+  $('game').textContent = '';
+  $('stats').textContent = 'Cash £' + s.cash;
+  text('h2','My project car');
+  upgrades.forEach(([id,name,price]) => {
+    const has = own.includes(id), paint = id === 'red' || id === 'purple';
+    button(name + (has ? (paint ? ' (owned, tap to use)' : ' (fitted)') : ', £' + price), () => {
+      if (!has) {
+        if (s.cash < price) return say('You need £' + price + '. Fix more cars.');
+        s.cash -= price; s.own = [...own, id];
+      }
+      if (paint) s.paint = id === 'red' ? '#d33b2f' : '#8a4fbf';
+      sound(500,.3,'triangle'); say(name + ' on your car.'); draw(); save();
+    });
+  });
+  if (own.includes('turbo')) button('Rev the engine', () => sound(80,1.8,'sawtooth'));
+  button('Back to the workshop', () => { mine = false; say(''); draw(); });
+}
 function draw(){
+  if (mine) return drawMine();
   const building = s.built < order.length, j = jobs[s.job % jobs.length];
   $('stats').textContent = rank() + '. Cash £' + s.cash + ', jobs ' + s.job + ', streak ' + s.streak;
   $('game').textContent = '';
@@ -126,6 +154,7 @@ function draw(){
   if (!building && !open) {
     $('scene').innerHTML = carArt(j[1]);
     text('h2', j[0]); text('p', j[2]);
+    button('My project car', () => { mine = true; say(''); draw(); });
     button('Try the ignition', () => { [0,180,360].forEach(d => setTimeout(() => sound(55,.12,'square'), d)); say(j[2]); });
     button('Open the hood', () => { sound(180,.2,'triangle'); open = true; say(''); lcd('Pick a tool.'); draw(); });
   } else {
