@@ -65,6 +65,13 @@
   #say{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;padding:12px 16px;text-align:center;font-weight:700;background:#fff;color:#111;border-radius:12px;box-shadow:0 8px 30px #000a;pointer-events:none}
   #say:empty{display:none}
   #out{width:auto;min-height:40px;font-size:.85rem;color:var(--muted)}
+  .media-screen{padding:14px;border:8px solid #080b10;border-radius:16px;background:linear-gradient(145deg,#07172c,#123e58 60%,#07111d);color:#f4fbff;box-shadow:inset 0 0 24px #48b9ff22,0 12px 30px #0008}
+  .media-screen iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:9px;background:#000;margin-top:10px}
+  .media-screen input{width:100%;min-height:44px;padding:10px;border-radius:9px;border:1px solid #536477;background:#0b1420;color:#fff;font:inherit;margin:6px 0}
+  .media-status{font-size:.82rem;color:#b8d5e7;margin-top:8px}
+  .settings-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .settings-row select{min-height:42px;flex:1;min-width:130px;background:#111a23;color:#fff;border:1px solid #536477;border-radius:9px;padding:8px;font:inherit}
+  .interior-note{color:#b8d5e7;font-size:.85rem;margin:6px 0}
   @media (min-width:900px){main{grid-template-columns:1.25fr 1fr}#left{position:sticky;top:12px}}
 </style>
 </head>
@@ -164,7 +171,8 @@ const jobs = [
  ['Sports coupe','#5e35b1','Slow to start, lights dim.','battery',{battery:'Green crust on the terminals.'},'clean'],
  ['Pickup truck','#6d4c41','The temperature gauge creeps up.','coolant',{coolant:'Tank is nearly empty. No leaks found.'},'fill']
 ];
-let s = {built:0, job:0, cash:0, tries:0, streak:0, tools:false};
+let s = {built:0, job:0, cash:0, tries:0, streak:0, tools:false, difficulty:'Medium'};
+let interiorView = false;
 let ac, bolts = 0;
 function tone(freq, at, secs, type, vol, to){
   const o = ac.createOscillator(), g = ac.createGain();
@@ -291,6 +299,7 @@ function drawMine(){
   const hp =  {saloon:220, super:520, suv:260, hatch:200, pickup:290, gt:430, golf:180, audi:450, estate:240, muscle:480, rally:310, electric:460, roadster:350, van:190}[s.ride] + upgrades.reduce((n,u) => n + (on(u[0]) && u[3] ? u[3] : 0), 0);
   const secs = ( {saloon:1500, super:1250, suv:2100, hatch:1350, pickup:2400, gt:1450, golf:1400, audi:1500, estate:1750, muscle:1300, rally:1200, electric:1100, roadster:1450, van:2600}[s.ride] / hp * (on('tyres') ? .92 : 1) * (on('low') ? .97 : 1)).toFixed(1);
   $('stats').textContent = 'Cash £' + s.cash + '. ' + hp + ' hp, 0 to 60 in ' + secs + ' s';
+  button(interiorView ? 'Exit cabin view' : 'Explore realistic interior', () => { interiorView=!interiorView; view3d && (view3d.angle=0); draw(); });
   button('Rev and test drive', () => {
     sound(80, 2, 'sawtooth'); driveAt = performance.now();
     car.animate?.([{transform:'none'},{transform:'translateX(-8px)', offset:.3},{transform:'translateX(440px)', offset:.7},{transform:'translateX(-440px)', offset:.71},{transform:'none'}], {duration:2600, easing:'ease-in-out'});
@@ -317,7 +326,15 @@ function drawMine(){
     });
     $('game').lastChild.className = 'pay';
   }
-  button('Back to the workshop', () => { mine = false; cart = []; say(''); draw(); });
+  button('Back to the workshop', () => { interiorView=false; mine = false; cart = []; say(''); draw(); });
+}
+function addDifficultyControl(){
+  const wrap=document.createElement('div'); wrap.className='settings-row';
+  const label=document.createElement('label'); label.textContent='Workshop difficulty'; label.style.fontWeight='700';
+  const select=document.createElement('select');
+  ['Easy','Medium','Hard'].forEach(level=>{const option=document.createElement('option');option.value=level;option.textContent=level;option.selected=(s.difficulty||'Medium')===level;select.append(option);});
+  select.onchange=()=>{s.difficulty=select.value;s.tries=0;done=[];seen=new Set();say('Difficulty set to '+s.difficulty+'. Applies to the next repair.');save();draw();};
+  wrap.append(label,select); $('game').append(wrap);
 }
 function draw(){
   if (!rides[s.ride]) return pick();
@@ -325,6 +342,7 @@ function draw(){
   const building = s.built < order.length, j = jobs[s.job % jobs.length];
   $('stats').textContent = rank() + '. Cash £' + s.cash + ', jobs ' + s.job + ', streak ' + s.streak;
   $('game').textContent = '';
+  addDifficultyControl();
   $('rack').hidden = $('lcd').hidden = building || !open;
   rack();
   if (!building && !open) {
@@ -344,7 +362,7 @@ function draw(){
       g.onkeydown = e => { if (e.key === 'Enter') g.onclick(); };
     });
     if (building) { text('h2','Build your first engine'); text('p','Tap the glowing part to fit it.'); text('h3','Step ' + (s.built + 1) + ' of ' + order.length + ': ' + ['Engine block','Pistons','Cylinder head','Drive belt','Spark plugs','Battery'][s.built] + '.'); }
-    else { text('h2', j[0]); text('p', j[2]); if (s.job >= 2) text('p','Hard job: this one has two faults.'); }
+    else { text('h2', j[0]); text('p', j[2]); if ((s.difficulty||'Medium')==='Hard') text('p','Hard mode: three faults are hidden in this job. Use inspection and the multimeter carefully.'); else if ((s.difficulty||'Medium')==='Medium' && s.job>=2) text('p','Medium mode: this job has two faults.'); }
   }
   if (!building && open) {
     if (fitted && torq < 4) button('Torque bolt ' + (torq + 1) + ' of 4', () => { torq++; sound(420,.2,'sawtooth'); navigator.vibrate?.(30); lcd(torq < 4 ? 'Click. ' + (4 - torq) + ' to go.' : 'All bolts torqued to spec.'); draw(); });
@@ -419,16 +437,22 @@ function tap(p, name, g){
 const extras2 = [['plugs','One plug is cracked and oily.'],['belt','Edge is frayed and split.'],['coolant','Low, with a crust round the cap.'],['battery','Terminal is corroded: 11.8 V.'],['fuses','A second fuse has blown.']];
 let done = [], torq = 0;
 function faults(j){
-  if (s.job < 2) return [j[3]];
-  const x = extras2.filter(e => e[0] !== j[3])[s.job % 4];
-  j[4][x[0]] = x[1];
-  return [j[3], x[0]];
+  const level=s.difficulty||'Medium';
+  if(level==='Easy') return [j[3]];
+  const pool=extras2.filter(e=>e[0]!==j[3]);
+  if(level==='Medium' && s.job<2) return [j[3]];
+  const first=pool[s.job%pool.length]; j[4][first[0]]=first[1];
+  if(level==='Hard'){
+    const second=pool[(s.job+2)%pool.length]; j[4][second[0]]=second[1];
+    return [j[3],first[0],second[0]];
+  }
+  return [j[3],first[0]];
 }
 function replace(j){
   const all = faults(j);
   if (all.includes(sel)) {
     if (!done.includes(sel)) done.push(sel);
-    if (done.length < all.length) { sel = null; say('Better, but it still runs rough. There is another fault.'); lcd('1 fault fixed, 1 to find.'); return draw(); }
+    if (done.length < all.length) { const remaining=all.length-done.length; sel = null; say('Good work. There '+(remaining===1?'is':'are')+' '+remaining+' more fault'+(remaining===1?'':'s')+' to find.'); lcd(done.length+' fault'+(done.length===1?'':'s')+' fixed. '+remaining+' remaining.'); return draw(); }
     sel = j[3];
   }
   if (sel !== j[3]) { s.tries++; s.streak = 0; sel = null; say('It still won’t run. Keep checking.'); lcd('Fault is still there.'); draw(); return save(); }
@@ -436,6 +460,8 @@ function replace(j){
   if (!s.tries) pay += Math.min(s.streak++, 5) * 10;
   if (s.tools) pay = Math.round(pay * 1.5);
   if (all.length > 1) pay += 80;
+  if ((s.difficulty||'Medium')==='Easy') pay=Math.round(pay*1.15);
+  if ((s.difficulty||'Medium')==='Hard') pay=Math.round(pay*1.65);
   done = []; s.cash += pay; s.job++; s.tries = 0; open = false; sel = null; tool = null; seen = new Set();
   sound(70,1.6,'sawtooth'); say('The engine roars into life! You earned £' + pay + '.'); draw(); save();
 }
@@ -541,6 +567,28 @@ function buildCar(o){
   });
   [-20, 20].forEach(z => { const pipe = new T.Mesh(new T.CylinderGeometry(6, 6, 16, 20), mat('#c9ced3', 200)); pipe.rotation.z = Math.PI / 2; pipe.position.set(rear - 8, 24, z * 1.6); body.add(pipe); });
   car.add(body);
+  // Detailed cabin: seats, bolsters, centre console, steering wheel and working-style dash display.
+  const cabin=new T.Group();
+  const cabinMat=(color,rough=.7,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+  const cabinBox=(w,h,d,color,x,y,z,rad=2)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),cabinMat(color));mesh.position.set(x,y,z);cabin.add(mesh);return mesh;};
+  [-34,34].forEach(z=>{
+    cabinBox(54,18,38,'#171b20',-22,48,z);
+    cabinBox(18,62,38,'#242a31',-42,82,z);
+    cabinBox(12,8,28,'#555d66',-42,105,z);
+    cabinBox(38,5,34,'#090c10',-4,61,z);
+  });
+  cabinBox(24,13,118,'#171c22',65,82,0);
+  cabinBox(10,5,28,'#080b10',77,91,0);
+  const steering=new T.Mesh(new T.TorusGeometry(17,3,12,36),cabinMat('#111820',.35,.35));
+  steering.position.set(47,103,-39); steering.rotation.y=Math.PI/2; cabin.add(steering);
+  cabinBox(3,3,16,'#aeb8c2',47,103,-39);
+  cabinBox(3,3,16,'#aeb8c2',47,103,-39);
+  cabinBox(3,3,16,'#aeb8c2',47,103,-39);
+  const displayMat=new T.MeshStandardMaterial({color:'#071b2a',emissive:'#0879a8',emissiveIntensity:.55,metalness:.3,roughness:.25});
+  const display=new T.Mesh(new T.BoxGeometry(3,19,32),displayMat); display.position.set(88,103,0); cabin.add(display);
+  cabinBox(8,3,20,'#777f87',90,90,0);
+  [-12,12].forEach(z=>cabinBox(5,2,10,'#c2a35d',68,91,z));
+  car.add(cabin);
   const blur = document.createElement('canvas'); blur.width = blur.height = 128;
   const ink = blur.getContext('2d');
   if (ink) { const g = ink.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, '#000e'); g.addColorStop(1, '#0000'); ink.fillStyle = g; ink.fillRect(0, 0, 128, 128); }
@@ -601,6 +649,8 @@ function setup3d(){
       const t = (now - driveAt) / 2600;
       if (view3d.held === null && !still) view3d.angle += .002;
       car.rotation.y = view3d.angle;
+      if(interiorView){ camera.position.set(40,118,0); camera.lookAt(210,105,0); camera.fov=66; camera.updateProjectionMatrix(); }
+      else { camera.position.lerp(new T.Vector3(0,245,790),.08); camera.lookAt(0,55,0); if(camera.fov!==32){camera.fov=32;camera.updateProjectionMatrix();} }
       const d = t > 0 && t < 1 ? (t < .6 ? t * t * 2200 : -(1 - t) * 1800) : 0;
       const arrive = still ? 0 : Math.pow(1 - Math.min(1, (now - view3d.since) / 1200), 3) * -700;
       car.position.set(Math.cos(view3d.angle) * (d + arrive), 0, -Math.sin(view3d.angle) * (d + arrive));
@@ -614,6 +664,7 @@ function setup3d(){
 function sync3d(){
   const building = rides[s.ride] && s.built < order.length;
   const show = (!rides[s.ride] || (!building && (mine || !open))) && window.THREE && setup3d();
+  if(!mine) interiorView=false;
   $('c3').hidden = !show;
   $('scene').style.display = show ? 'none' : '';
   if (!show) return;
@@ -662,27 +713,61 @@ function extras(){
     if (won) { s.cash += 150; save(); }
     setTimeout(() => say(won ? 'You won £150!' : 'You lost. Upgrade your car.'), 2600);
   });
-  button('Swap car (free)', () => { s.ride = null; mine = false; open = false; cart = []; draw(); });
+  button('Swap car (free)', () => { interiorView=false; s.ride = null; mine = false; open = false; cart = []; draw(); });
   button('Sound the horn', () => { sound(415,.7,'square'); sound(330,.7,'square'); });
-  text('h3','Multimedia screen');
+  text('h3','Multimedia & infotainment');
   if (!s.media) {
     const steps = ['Connect power wire','Plug in speakers','Attach antenna'];
-    button(wired < 3 ? steps[wired] : 'Fit screen, £350', () => {
+    button(wired < 3 ? steps[wired] : 'Fit touchscreen head unit, £350', () => {
       if (wired < 3) { wired++; sound(900,.08,'sine'); return draw(); }
       if (s.cash < 350) return say('You need £350.');
       s.cash -= 350; s.media = true; wired = 0; sound(660,.5,'sine'); draw(); save();
     });
     return;
   }
-  const screens = {Home:'Welcome, driver', Radio:'♫ Garage FM 98.6 playing', 'Sat nav':'➤ 2.4 miles to the race track', Camera:'▂▃▅ Reverse camera: all clear'};
-  const lcdBox = document.createElement('div');
-  lcdBox.style.cssText = 'padding:30px 14px;text-align:center;font-weight:700;border:8px solid #000;border-radius:14px;background:linear-gradient(135deg,#10306b,#0a6a78);color:#fff';
-  lcdBox.textContent = screens[media]; $('game').append(lcdBox);
-  grid(Object.keys(screens).map(n => [n, n === media, () => {
-    media = n; sound(700,.08,'sine');
-    if (n === 'Radio') [262,330,392,523,392,440,349,392].forEach((f,i) => setTimeout(() => sound(f,.28,'triangle'), i * 260));
-    draw();
-  }]));
+  const screens = ['Home','Radio','Bluetooth','Sat nav','Reverse camera','Vehicle info','YouTube','Settings'];
+  const lcdBox=document.createElement('div'); lcdBox.className='media-screen';
+  const heading=document.createElement('div'); heading.style.cssText='font-size:1.05rem;font-weight:800;letter-spacing:.04em'; heading.textContent='SPANNER OS  •  '+media.toUpperCase(); lcdBox.append(heading);
+  const content=document.createElement('div'); content.style.marginTop='10px'; lcdBox.append(content);
+  const status=document.createElement('div'); status.className='media-status'; status.textContent='Connected • Vehicle system ready'; lcdBox.append(status);
+  if(media==='Home'){
+    content.textContent='Good evening, driver. All systems are ready.';
+    const stats=document.createElement('div');stats.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px';
+    [['Battery','12.6 V'],['Oil','Healthy'],['Tyres','32 PSI'],['Coolant','Normal']].forEach(([a,b])=>{const tile=document.createElement('div');tile.style.cssText='padding:10px;border-radius:9px;background:#ffffff12';tile.innerHTML='<small>'+a+'</small><br><b>'+b+'</b>';stats.append(tile);});content.append(stats);
+  } else if(media==='Radio'){
+    content.innerHTML='<div style="font-size:2rem">♫ 98.6 FM</div><p style="color:#d5e8f5">Garage FM • Instrumental station</p>';
+    const row=document.createElement('div');row.className='settings-row';
+    [['Tune −',-0.2],['Tune +',0.2],['Play demo',0]].forEach(([label,step])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(step){status.textContent='Frequency '+(98.6+step).toFixed(1)+' FM';}else [262,330,392,523,392,440,349,392].forEach((f,i)=>setTimeout(()=>sound(f,.28,'triangle'),i*260));};row.append(b);});content.append(row);
+  } else if(media==='Bluetooth'){
+    content.textContent='Pair your phone to use hands-free audio.';
+    const b=document.createElement('button');b.textContent='Scan for devices';b.onclick=()=>{status.textContent='Searching… Demo device “Furqaan’s Phone” available.';};content.append(b);
+    const b2=document.createElement('button');b2.textContent='Connect demo phone';b2.onclick=()=>{status.textContent='Connected • Calls and media audio enabled (demo).';};content.append(b2);
+  } else if(media==='Sat nav'){
+    content.innerHTML='<div style="font-size:1.6rem">➤ 2.4 mi</div><p style="color:#d5e8f5">Continue straight, then turn right towards the garage.</p><div style="height:90px;border-radius:9px;background:linear-gradient(135deg,#173e37,#1b594b);display:grid;place-items:center;font-size:2rem">╱ ━ ━ ➜</div>';
+    const b=document.createElement('button');b.textContent='Start / stop route';b.onclick=()=>{status.textContent=status.textContent.includes('Navigating')?'Route paused.':'Navigating • 2.4 miles remaining.';};content.append(b);
+  } else if(media==='Reverse camera'){
+    content.innerHTML='<div style="height:150px;border-radius:9px;background:repeating-linear-gradient(0deg,#1c2929 0 22px,#263b35 22px 44px);display:grid;place-items:center;color:#baf5d0;font-size:1.2rem">▱  REAR VIEW  ▱</div><p style="color:#d5e8f5">Parking guidelines • Simulated camera feed</p>';
+  } else if(media==='Vehicle info'){
+    const hp={saloon:220,super:520,suv:260,hatch:200,pickup:290,gt:430,golf:180,audi:450,estate:240,muscle:480,rally:310,electric:460,roadster:350,van:190}[s.ride]||220;
+    content.innerHTML='<b>'+hp+' HP</b><p style="color:#d5e8f5">Odometer: '+(12450+s.job*18)+' mi<br>Service status: '+(s.job%4===0?'Service due soon':'All checks passed')+'<br>Workshop jobs completed: '+s.job+'</p>';
+  } else if(media==='YouTube'){
+    content.textContent='Play a YouTube video in the built-in player. Paste a video link or video ID.';
+    const input=document.createElement('input');input.placeholder='https://www.youtube.com/watch?v=…';input.type='url';content.append(input);
+    const play=document.createElement('button');play.textContent='Load YouTube video';play.onclick=()=>{
+      const raw=input.value.trim();let id='';
+      try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1).split('/')[0];else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop();}catch(e){if(/^[\w-]{11}$/.test(raw))id=raw;}
+      if(!id||!/^[\w-]{11}$/.test(id)){status.textContent='Enter a valid YouTube URL or 11-character video ID.';return;}
+      const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0&rel=0';frame.title='YouTube video player';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;
+      const old=content.querySelector('iframe');if(old)old.remove();content.append(frame);status.textContent='Video loaded. Playback depends on YouTube availability and browser restrictions.';
+    };content.append(play);
+  } else if(media==='Settings'){
+    content.textContent='Display and audio preferences';
+    const b=document.createElement('button');b.textContent='Toggle display brightness';b.onclick=()=>{lcdBox.style.filter=lcdBox.style.filter?'':'brightness(1.35)';};content.append(b);
+    const b2=document.createElement('button');b2.textContent='System sound test';b2.onclick=()=>sound(660,.3,'sine');content.append(b2);
+  }
+  $('game').append(lcdBox);
+  grid(screens.map(n=>[n,n===media,()=>{media=n;sound(700,.08,'sine');draw();}]));
+
 }
 let wasOpen = false;
 function addBack(){
@@ -701,6 +786,7 @@ window.redraw = () => { if (ready) draw(); };
 db.auth.getUser().then(({data}) => {
   if (!data.user) return leave();
   Object.assign(s, data.user.user_metadata.garage);
+  if(!['Easy','Medium','Hard'].includes(s.difficulty)) s.difficulty='Medium';
   $('page').hidden = false; ready = true; draw();
 });
 $('out').onclick = async () => {
