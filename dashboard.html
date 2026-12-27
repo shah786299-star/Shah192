@@ -34,6 +34,7 @@
   #game button{animation:rise .25s ease-out}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}}
   @media (prefers-reduced-motion:reduce){.part.sel,.bolt,#game button{animation:none}}
+  .part.ghost.next{opacity:.7;animation:pulse .8s infinite alternate}
   .card{padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
   button{display:block;width:100%;min-height:48px;margin:8px 0;padding:12px;font:600 1rem system-ui,sans-serif;color:var(--ink);background:linear-gradient(#2b343f,#212932);border:1px solid #3a4654;border-radius:12px;cursor:pointer}
   button:active{transform:scale(.98)}
@@ -42,7 +43,7 @@
   .grid button{margin:0;font-size:.9rem}
   .grid button.picked{border-color:var(--accent);background:#48271b}
   #game button.pay{background:var(--accent);border-color:var(--accent);color:#1a0a03;font-weight:800}
-  #rack{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  #rack{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
   #rack button{margin:0;padding:8px 2px;font-size:.75rem}
   #rack button.on{background:var(--accent);color:#1a0a03}
   #rack svg{display:block;width:32px;height:32px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -76,7 +77,7 @@
   import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
   window.THREE = T;
   window.redraw?.();
-  const files = {gt:'car.glb', golf:'golf.glb'};
+  const files = {gt:'car.glb', golf:'golf.glb', audi:'audi.glb'};
   window.models = {};
   window.loadCar = type => {
     if (!files[type] || type in window.models) return;
@@ -98,8 +99,8 @@ if (guest) {
   $('out').textContent = 'Sign in or create account';
 }
 
-const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
-const rides = {saloon:'Falkner sports saloon', super:'Veloce supercar', suv:'Tundra 4x4', hatch:'Pico hot hatch', pickup:'Mesa pickup', gt:'Apex GT coupe', golf:'Retro GTi hatch'};
+const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><g class="part" data-p="air" tabindex="0" role="button" aria-label="Air filter"><rect x="318" y="22" width="64" height="40" rx="8" fill="#c9b27a" stroke="#111" stroke-width="2"/><text x="350" y="45">Air filter</text></g><g class="part" data-p="coil" tabindex="0" role="button" aria-label="Ignition coil"><rect x="24" y="22" width="62" height="38" rx="8" fill="#7a2f2f" stroke="#111" stroke-width="2"/><text x="55" y="45">Ignition coil</text></g><g class="part" data-p="oil" tabindex="0" role="button" aria-label="Oil filter"><circle cx="133" cy="264" r="24" fill="#c5651d" stroke="#111" stroke-width="2"/><text x="133" y="268">Oil filter</text></g><g class="part" data-p="brake" tabindex="0" role="button" aria-label="Brake fluid"><circle cx="272" cy="264" r="24" fill="#d8c56a" stroke="#111" stroke-width="2"/><text x="272" y="268">Brake fluid</text></g>`;
+const rides = {saloon:'Falkner sports saloon', super:'Veloce supercar', suv:'Tundra 4x4', hatch:'Pico hot hatch', pickup:'Mesa pickup', gt:'Apex GT coupe', golf:'Retro GTi hatch', audi:'Executive V8 saloon'};
 const cars = {
   hatch:{r:33, y:222, a:100, b:300, body:'M48 222V178Q52 168 64 150L88 122Q96 114 112 114H212Q232 116 250 132L288 162L356 172Q374 178 376 192V222H337A37 37 0 0 0 263 222H137A37 37 0 0 0 63 222Z', glass:'M80 158L100 124H156V158ZM166 124H210C228 128 248 144 266 158H166Z'},
   pickup:{r:40, y:218, a:90, b:310, body:'M20 214V160H178V112Q180 104 192 104H250Q262 106 272 120L298 154L372 164Q386 168 386 182V214H354A44 44 0 0 0 266 214H134A44 44 0 0 0 46 214Z', glass:'M190 116H224V154H190ZM234 116H250L282 154H234Z'},
@@ -126,7 +127,13 @@ const jobs = [
  ['City car','#8a4fbf','The engine cranks but will not start.','pump',{pump:'12 V arrives, but the pump is silent.',fuses:'All fuses are good.'}],
  ['Delivery van','#dfe3e6','One click, then nothing. Lights stay bright.','starter',{starter:'Power arrives but it does not turn.',battery:'Reads 12.7 V. Healthy.'}],
  ['Classic roadster','#1d8a8a','A loud squeal and a battery warning.','belt',{belt:'Loose and shiny with wear.',alt:'Turns smoothly by hand.'}],
- ['Sports coupe','#222a35','The headlights are completely dead.','fuses',{fuses:'The headlight fuse is blown.',battery:'Healthy.'}]
+ ['Sports coupe','#222a35','The headlights are completely dead.','fuses',{fuses:'The headlight fuse is blown.',battery:'Healthy.'}],
+ ['City car','#c2185b','It feels sluggish and drinks fuel.','air',{air:'Packed with leaves and dirt.'}],
+ ['Family saloon','#455a64','It misfires when it rains.','coil',{coil:'No spark from cylinder 2. 0 V out.'}],
+ ['Delivery van','#f57c00','The oil light flickers.','oil',{oil:'Clogged and weeping oil.'}],
+ ['Hot hatch','#00897b','The brake pedal feels soft.','brake',{brake:'Fluid is below the minimum line.'},'fill'],
+ ['Sports coupe','#5e35b1','Slow to start, lights dim.','battery',{battery:'Green crust on the terminals.'},'clean'],
+ ['Pickup truck','#6d4c41','The temperature gauge creeps up.','coolant',{coolant:'Tank is nearly empty. No leaks found.'},'fill']
 ];
 let s = {built:0, job:0, cash:0, tries:0, streak:0, tools:false};
 let ac, bolts = 0;
@@ -191,6 +198,8 @@ const tools = {
   inspect:['Inspect','M15 5a10 10 0 1 0 .1 0M22 22l10 10'],
   meter:['Multimeter','M7 4h22v28H7zM11 8h14v7H11zM18 20a4 4 0 1 0 .1 0M13 32v3M23 32v3'],
   ratchet:['Ratchet','M25 4a7 7 0 1 0 .1 0M21 15L6 31M25 9v4'],
+  clean:['Wire brush','M8 30L22 16M20 12l8 8M24 8l8 8M22 10l-3-4M30 18l4 3'],
+  fill:['Top up','M8 12h14v20H8zM12 12V7h6v5M22 16l10-8M31 14v4'],
   part:['New part','M4 11l14-7 14 7v15l-14 7-14-7zM4 11l14 7 14-7M18 18v15']
 };
 let tool = null, off = null, cut = false, fitted = null;
@@ -208,7 +217,8 @@ function rack(){
 const use = id => lcd(tools[id][0] + ' ready. Tap a part.');
 const upgrades = [
   ['#c4211b','Red paint',150],['#14181c','Black paint',150],['#e9edf0','White paint',150],['#12795a','Green paint',150],['#6b2fb3','Purple paint',150],
-  ['r#e8b12a','Gold wheels',250],['r#4a5056','Black wheels',250],['r#d3362c','Red wheels',250],
+  ['#e65100','Orange paint',150],['#f9c80e','Yellow paint',150],['#e91e8c','Pink paint',150],['#8d99a6','Silver paint',150],['matte','Matte finish',200],
+  ['r#e8b12a','Gold wheels',250],['r#1e63d6','Blue wheels',250],['r#f2f2f2','White wheels',250],['r#4a5056','Black wheels',250],['r#d3362c','Red wheels',250],
   ['tint','Dark tint',120],['stripes','Racing stripes',180],['spoiler','Spoiler',300],['neon','Neon underglow',400],
   ['exhaust','Sport exhaust',300,15],['tune','Engine tune',450,35],['turbo','Turbo',600,70],['low','Lowered suspension',350,0],['tyres','Sport tyres',250,0]
 ];
@@ -249,8 +259,8 @@ function drawMine(){
   if (on('neon')) add('<ellipse cx="200" cy="255" rx="150" ry="8" fill="#22e0ff" opacity=".75"/>', true);
   if (on('low')) body.setAttribute('transform', 'translate(0 7)');
   if (on('turbo')) add('<text x="166" y="196">TURBO</text>');
-  const hp = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430, golf:180}[s.ride] + upgrades.reduce((n,u) => n + (on(u[0]) && u[3] ? u[3] : 0), 0);
-  const secs = ({saloon:1500, super:1350, suv:2100, hatch:1350, pickup:2400, gt:1700, golf:1400}[s.ride] / hp * (on('tyres') ? .92 : 1) * (on('low') ? .97 : 1)).toFixed(1);
+  const hp = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430, golf:180, audi:450}[s.ride] + upgrades.reduce((n,u) => n + (on(u[0]) && u[3] ? u[3] : 0), 0);
+  const secs = ({saloon:1500, super:1350, suv:2100, hatch:1350, pickup:2400, gt:1700, golf:1400, audi:1900}[s.ride] / hp * (on('tyres') ? .92 : 1) * (on('low') ? .97 : 1)).toFixed(1);
   $('stats').textContent = 'Cash £' + s.cash + '. ' + hp + ' hp, 0 to 60 in ' + secs + ' s';
   button('Rev and test drive', () => {
     sound(80, 2, 'sawtooth'); driveAt = performance.now();
@@ -258,7 +268,7 @@ function drawMine(){
   });
   [['Looks', u => u[3] === undefined], ['Performance', u => u[3] !== undefined]].forEach(([title, fits]) => {
     text('h3', title);
-    grid(upgrades.filter(u => fits(u) && !(['gt','golf'].includes(s.ride) && ['stripes','spoiler'].includes(u[0]))).map(([id,name,price]) => {
+    grid(upgrades.filter(u => fits(u) && !(['gt','golf','audi'].includes(s.ride) && ['stripes','spoiler'].includes(u[0]))).map(([id,name,price]) => {
       const has = own.includes(id), used = s.paint === id || s.rim === id, swap = group(id) !== id;
       return [name + (has ? ', owned' : ', £' + price), cart.includes(id) || (has && (!swap || used)), () => {
         if (has && !swap) return say(name + ' is already fitted.');
@@ -299,11 +309,12 @@ function draw(){
     $('scene').querySelectorAll('.part').forEach(g => {
       const p = g.dataset.p;
       if (p === off || (building && order.includes(p) && order.indexOf(p) >= s.built)) g.classList.add('ghost');
+      if (building && p === order[s.built]) g.classList.add('next');
       if (p === sel) g.classList.add('sel');
       g.onclick = () => tap(p, g.getAttribute('aria-label'), g);
       g.onkeydown = e => { if (e.key === 'Enter') g.onclick(); };
     });
-    if (building) { text('h2','Build your first engine'); text('p','Tap the faded parts to fit them, from the inside out. The battery goes last.'); }
+    if (building) { text('h2','Build your first engine'); text('p','Tap the glowing part to fit it.'); text('h3','Step ' + (s.built + 1) + ' of ' + order.length + ': ' + ['Engine block','Pistons','Cylinder head','Drive belt','Spark plugs','Battery'][s.built] + '.'); }
     else { text('h2', j[0]); text('p', j[2]); if (s.job >= 2) text('p','Hard job: this one has two faults.'); }
   }
   if (!building && open) {
@@ -357,15 +368,19 @@ function tap(p, name, g){
   sel = p;
   $('scene').querySelectorAll('.part').forEach(e => e.classList.toggle('sel', e === g));
   $('scene').querySelectorAll('.bolt').forEach(b => b.remove());
-  const good = {battery:'12.6 V', alt:'14.2 V charging', starter:'12.4 V, spins freely', fuses:'0.1 Ω, all fuses pass', pump:'12.2 V, pump runs', relay:'12.3 V out, clicks', rad:'12.4 V, fan spins'};
+  const good = {coil:'12.1 V in, spark OK', battery:'12.6 V', alt:'14.2 V charging', starter:'12.4 V, spins freely', fuses:'0.1 Ω, all fuses pass', pump:'12.2 V, pump runs', relay:'12.3 V out, clicks', rad:'12.4 V, fan spins'};
   if (tool === 'inspect') {
     seen.add(p); sound(900,.06,'sine');
     lcd(name + ': ' + (good[p] ? 'Looks normal. Test it with the multimeter.' : j[4][p] || 'Looks fine.'));
   } else if (tool === 'meter') {
     seen.add(p); sound(good[p] && j[4][p] ? 220 : 1500,.3,'square');
     lcd(good[p] ? '⎓ ' + name + ': ' + (j[4][p] || good[p]) : 'No electrical test point on the ' + name.toLowerCase() + '.');
+  } else if (tool === 'clean' || tool === 'fill') {
+    if (p !== j[3] || j[5] !== tool) return lcd('That does not cure anything here.');
+    sound(tool === 'clean' ? 900 : 300, .4, tool === 'clean' ? 'sawtooth' : 'sine'); hand(...(b => [b.x + b.width / 2, b.y + b.height / 2])(g.firstElementChild.getBBox()));
+    fitted = p; torq = 4; lcd(tool === 'clean' ? 'Cleaned up nicely.' : 'Topped up to the line.'); draw();
   } else if (tool === 'ratchet') {
-    if (['alt','starter','fuses','pump','relay','rad'].includes(p) && !cut) return lcd('Safety first: disconnect the battery before removing electrics.');
+    if (['alt','starter','fuses','pump','relay','rad','coil'].includes(p) && !cut) return lcd('Safety first: disconnect the battery before removing electrics.');
     addBolts(g); lcd('Tap each bolt to undo it.'); }
   else if (tool === 'part') {
     if (p !== off) return lcd('Remove the old part with the ratchet first.');
@@ -444,7 +459,7 @@ function realCar(o){
     if (!m.isMesh) return;
     m.geometry = m.geometry.clone();
     const name = m.material.name;
-    m.material = name === 'paint' ? new T.MeshPhysicalMaterial({color:o.paint, metalness:.55, roughness:.3, clearcoat:1, clearcoatRoughness:.05}) : m.material.clone();
+    m.material = name === 'paint' ? new T.MeshPhysicalMaterial({color:o.paint, metalness:.55, roughness:o.matte ? .8 : .3, clearcoat:o.matte ? 0 : 1, clearcoatRoughness:.05}) : m.material.clone();
     if (name === 'rim') m.material.color.set(o.rim);
     if (name === 'glass' && o.tint) m.material.opacity = .97;
   });
@@ -487,7 +502,7 @@ function buildCar(o){
   for (let i = 0; i < 4; i++) box(4, 2, 42, '#aab4bc', front + 5, low - 11 - i * 4, 0);
   const tag = document.createElement('canvas'); tag.width = 256; tag.height = 64;
   const pen = tag.getContext('2d');
-  if (pen) { pen.fillStyle = '#f4f4f0'; pen.fillRect(0, 0, 256, 64); pen.fillStyle = '#111'; pen.font = 'bold 40px sans-serif'; pen.textAlign = 'center'; pen.fillText('SP26 NER', 128, 46); }
+  if (pen) { pen.fillStyle = '#f4f4f0'; pen.fillRect(0, 0, 256, 64); pen.fillStyle = '#111'; pen.font = 'bold 40px sans-serif'; pen.textAlign = 'center'; pen.fillText(s.plate || 'SP26 NER', 128, 46); }
   [[front + 9, 1], [rear - 13, -1]].forEach(([x, dir]) => { const m = new T.Mesh(new T.PlaneGeometry(46, 12), new T.MeshBasicMaterial({map:new T.CanvasTexture(tag)})); m.position.set(x, low - 22, 0); m.rotation.y = dir * Math.PI / 2; body.add(m); });
   [-half - 1, half + 1].forEach(z => {
     [-42, 36].forEach(x => box(1.5, belt - 34, 1, '#05070a', x, 34 + (belt - 34) / 2, z));
@@ -570,7 +585,7 @@ function sync3d(){
   else if (mine) {
     const own = (s.own || []).map(id => id === 'wheels' ? 'r#e8b12a' : id), on = id => cart.includes(id) || own.includes(id);
     o = {type:s.ride, paint:cart.find(id => group(id) === 'paint') || s.paint || '#1f5fc4', rim:(cart.find(id => group(id) === 'rim') || s.rim || '').slice(1),
-      tint:on('tint'), stripes:on('stripes'), spoiler:on('spoiler'), neon:on('neon'), low:on('low')};
+      tint:on('tint'), matte:on('matte'), stripes:on('stripes'), spoiler:on('spoiler'), neon:on('neon'), low:on('low')};
   } else {
     const j = jobs[s.job % jobs.length];
     o = {type:/Pickup/.test(j[0]) ? 'pickup' : /City/.test(j[0]) ? 'golf' : /hatch/.test(j[0]) ? 'hatch' : /van/.test(j[0]) ? 'suv' : /coupe|roadster/.test(j[0]) ? 'gt' : 'saloon', paint:j[1]};
@@ -593,10 +608,17 @@ function extras(){
     if (s.daily !== today) button('Collect daily bonus, £100', () => { s.daily = today; s.cash += 100; say('£100 added.'); draw(); save(); });
     return;
   }
+  text('h3','Make it yours');
+  const field = (label, type, value) => { const l = document.createElement('label'); l.textContent = label; const i = document.createElement('input'); i.type = type; i.value = value; i.maxLength = 8; i.style.cssText = 'display:block;width:100%;min-height:46px;margin:4px 0;font:inherit'; l.append(i); $('game').append(l); return i; };
+  const any = field('Any paint colour', 'color', s.paint || '#1f5fc4'), plate = field('Number plate text', 'text', s.plate || '');
+  button('Apply colour and plate, £100', () => {
+    if (s.cash < 100) return say('You need £100.');
+    s.cash -= 100; s.paint = any.value; s.plate = plate.value.toUpperCase(); say('Looking sharp.'); draw(); save();
+  });
   text('h3','Drag race');
   button('Race a rival (win £150)', () => {
     const own = s.own || [];
-    const power = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430, golf:180}[s.ride] + upgrades.reduce((n,u) => n + (own.includes(u[0]) && u[3] ? u[3] : 0), 0) + (own.includes('tyres') ? 40 : 0);
+    const power = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430, golf:180, audi:450}[s.ride] + upgrades.reduce((n,u) => n + (own.includes(u[0]) && u[3] ? u[3] : 0), 0) + (own.includes('tyres') ? 40 : 0);
     const rival = 200 + Math.round(Math.random() * 300), won = power * (.85 + Math.random() * .3) > rival;
     sound(80,2,'sawtooth'); driveAt = performance.now();
     say('Rival has ' + rival + ' hp. Racing…');
