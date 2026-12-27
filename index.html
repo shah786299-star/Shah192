@@ -57,6 +57,7 @@
     <a class="forgot" href="#" id="forgot">Forgot password?</a>
     <button class="go" type="submit" id="go">Sign in</button>
     <p id="msg" role="status"></p>
+    <button class="go" type="button" id="guest" style="margin-top:12px;background:transparent;border:2px solid var(--accent);color:var(--accent)">Play as guest</button>
     <p class="new"><a href="#" id="switch">Create an account</a></p>
     <button class="go" type="button" id="out" hidden>Sign out</button>
   </form>
@@ -78,7 +79,7 @@
   });
   const $ = id => document.getElementById(id);
   const recovering = location.hash.includes('type=recovery');
-  const enter = () => location.replace('dashboard.html');
+  const enter = () => { if (!localStorage.guest) location.replace('dashboard.html'); else location.replace('dashboard.html?guest'); };
   const db = window.supabase && window.supabase.createClient(
     'https://skozoybyyvwxgfxbnuxu.supabase.co',
     'sb_publishable_JW_tIbVHMKCYNIiuk1ACaA_CvH6-YRY');
@@ -112,6 +113,8 @@
     $('switch').textContent = m === 'in' ? 'Create an account' : 'Back to sign in';
     $('msg').textContent = '';
   }
+  $('guest').onclick = () => { try { localStorage.guest = '1'; } catch (e) {} location.assign('dashboard.html?guest'); };
+  if (location.search !== '?signin' && localStorage.guest) enter();
   const say = text => $('msg').textContent = text;
   $('switch').onclick = e => { e.preventDefault(); view(mode === 'in' ? 'up' : 'in'); };
   $('forgot').onclick = e => { e.preventDefault(); view('reset'); };
@@ -121,6 +124,7 @@
   };
   $('login').onsubmit = async e => {
     e.preventDefault();
+    localStorage.removeItem('guest');
     if (!db) return say('Couldn’t load the sign-in service. Check your connection.');
     const email = $('email').value, password = pw.value;
     $('go').disabled = true;

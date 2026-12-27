@@ -76,15 +76,30 @@
   import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
   window.THREE = T;
   window.redraw?.();
-  new GLTFLoader().load('car.glb', g => { window.glb = g.scene; window.redraw?.(); });
+  const files = {gt:'car.glb', golf:'golf.glb'};
+  window.models = {};
+  window.loadCar = type => {
+    if (!files[type] || type in window.models) return;
+    window.models[type] = null;
+    new GLTFLoader().load(files[type], g => { window.models[type] = g.scene; window.redraw?.(); });
+  };
+  window.redraw?.();
 </script>
 <script>
 const db = window.supabase.createClient('https://skozoybyyvwxgfxbnuxu.supabase.co','sb_publishable_JW_tIbVHMKCYNIiuk1ACaA_CvH6-YRY');
 const $ = id => document.getElementById(id);
 const leave = () => location.replace('index.html');
+let guest = location.search.includes('guest');
+try { guest = guest || localStorage.guest === '1'; } catch (e) {}
+if (guest) {
+  db.auth.getUser = async () => { let g = {}; try { g = JSON.parse(localStorage.garage || '{}'); } catch (e) {} return {data:{user:{user_metadata:{garage:g}}}}; };
+  db.auth.updateUser = async ({data}) => { try { localStorage.garage = JSON.stringify(data.garage); return {}; } catch (error) { return {error}; } };
+  db.auth.signOut = async () => { localStorage.removeItem('guest'); return {}; };
+  $('out').textContent = 'Sign in or create account';
+}
 
 const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
-const rides = {saloon:'Falkner sports saloon', super:'Veloce supercar', suv:'Tundra 4x4', hatch:'Pico hot hatch', pickup:'Mesa pickup', gt:'Apex GT coupe'};
+const rides = {saloon:'Falkner sports saloon', super:'Veloce supercar', suv:'Tundra 4x4', hatch:'Pico hot hatch', pickup:'Mesa pickup', gt:'Apex GT coupe', golf:'Retro GTi hatch'};
 const cars = {
   hatch:{r:33, y:222, a:100, b:300, body:'M48 222V178Q52 168 64 150L88 122Q96 114 112 114H212Q232 116 250 132L288 162L356 172Q374 178 376 192V222H337A37 37 0 0 0 263 222H137A37 37 0 0 0 63 222Z', glass:'M80 158L100 124H156V158ZM166 124H210C228 128 248 144 266 158H166Z'},
   pickup:{r:40, y:218, a:90, b:310, body:'M20 214V160H178V112Q180 104 192 104H250Q262 106 272 120L298 154L372 164Q386 168 386 182V214H354A44 44 0 0 0 266 214H134A44 44 0 0 0 46 214Z', glass:'M190 116H224V154H190ZM234 116H250L282 154H234Z'},
@@ -234,8 +249,8 @@ function drawMine(){
   if (on('neon')) add('<ellipse cx="200" cy="255" rx="150" ry="8" fill="#22e0ff" opacity=".75"/>', true);
   if (on('low')) body.setAttribute('transform', 'translate(0 7)');
   if (on('turbo')) add('<text x="166" y="196">TURBO</text>');
-  const hp = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430}[s.ride] + upgrades.reduce((n,u) => n + (on(u[0]) && u[3] ? u[3] : 0), 0);
-  const secs = ({saloon:1500, super:1350, suv:2100, hatch:1350, pickup:2400, gt:1700}[s.ride] / hp * (on('tyres') ? .92 : 1) * (on('low') ? .97 : 1)).toFixed(1);
+  const hp = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430, golf:180}[s.ride] + upgrades.reduce((n,u) => n + (on(u[0]) && u[3] ? u[3] : 0), 0);
+  const secs = ({saloon:1500, super:1350, suv:2100, hatch:1350, pickup:2400, gt:1700, golf:1400}[s.ride] / hp * (on('tyres') ? .92 : 1) * (on('low') ? .97 : 1)).toFixed(1);
   $('stats').textContent = 'Cash £' + s.cash + '. ' + hp + ' hp, 0 to 60 in ' + secs + ' s';
   button('Rev and test drive', () => {
     sound(80, 2, 'sawtooth'); driveAt = performance.now();
@@ -243,7 +258,7 @@ function drawMine(){
   });
   [['Looks', u => u[3] === undefined], ['Performance', u => u[3] !== undefined]].forEach(([title, fits]) => {
     text('h3', title);
-    grid(upgrades.filter(u => fits(u) && !(s.ride === 'gt' && ['stripes','spoiler'].includes(u[0]))).map(([id,name,price]) => {
+    grid(upgrades.filter(u => fits(u) && !(['gt','golf'].includes(s.ride) && ['stripes','spoiler'].includes(u[0]))).map(([id,name,price]) => {
       const has = own.includes(id), used = s.paint === id || s.rim === id, swap = group(id) !== id;
       return [name + (has ? ', owned' : ', £' + price), cart.includes(id) || (has && (!swap || used)), () => {
         if (has && !swap) return say(name + ' is already fitted.');
@@ -274,7 +289,7 @@ function draw(){
   $('rack').hidden = $('lcd').hidden = building || !open;
   rack();
   if (!building && !open) {
-    $('scene').innerHTML = carArt(j[1], /Pickup/.test(j[0]) ? 'pickup' : /hatch|City/.test(j[0]) ? 'hatch' : /van/.test(j[0]) ? 'suv' : /coupe|roadster/.test(j[0]) ? 'gt' : 'saloon');
+    $('scene').innerHTML = carArt(j[1], /Pickup/.test(j[0]) ? 'pickup' : /City/.test(j[0]) ? 'golf' : /hatch/.test(j[0]) ? 'hatch' : /van/.test(j[0]) ? 'suv' : /coupe|roadster/.test(j[0]) ? 'gt' : 'saloon');
     text('h2', j[0]); text('p', j[2]);
     button('Customise my car', () => { mine = true; say(''); draw(); });
     button('Try the ignition', () => { [0,180,360].forEach(d => setTimeout(() => sound(55,.12,'square'), d)); say(j[2]); });
@@ -289,10 +304,11 @@ function draw(){
       g.onkeydown = e => { if (e.key === 'Enter') g.onclick(); };
     });
     if (building) { text('h2','Build your first engine'); text('p','Tap the faded parts to fit them, from the inside out. The battery goes last.'); }
-    else { text('h2', j[0]); text('p', j[2]); }
+    else { text('h2', j[0]); text('p', j[2]); if (s.job >= 2) text('p','Hard job: this one has two faults.'); }
   }
   if (!building && open) {
-    if (fitted) button(cut ? 'Reconnect battery and turn the key' : 'Turn the key', () => { sel = fitted; fitted = null; cut = false; replace(j); });
+    if (fitted && torq < 4) button('Torque bolt ' + (torq + 1) + ' of 4', () => { torq++; sound(420,.2,'sawtooth'); navigator.vibrate?.(30); lcd(torq < 4 ? 'Click. ' + (4 - torq) + ' to go.' : 'All bolts torqued to spec.'); draw(); });
+    else if (fitted) button(cut ? 'Reconnect battery and turn the key' : 'Turn the key', () => { sel = fitted; fitted = null; cut = false; replace(j); });
     else button(cut ? 'Reconnect battery' : 'Disconnect battery', () => { cut = !cut; sound(420,.2,'sawtooth'); lcd(cut ? 'Battery disconnected. Safe to remove electrics.' : 'Battery connected.'); draw(); });
   }
   if (!s.tools && !building) button('Buy pro tool set, £300 (earn 50% more)', () => {
@@ -336,7 +352,7 @@ function tap(p, name, g){
     draw(); return save();
   }
   if (!tool) return lcd('Pick a tool first.');
-  if (fitted) return lcd('Turn the key to test your repair.');
+  if (fitted) return lcd('Tighten the bolts, then turn the key to test your repair.');
   if (off && (tool !== 'part' || p !== off)) return lcd('Fit the new part in the gap first.');
   sel = p;
   $('scene').querySelectorAll('.part').forEach(e => e.classList.toggle('sel', e === g));
@@ -353,15 +369,30 @@ function tap(p, name, g){
     addBolts(g); lcd('Tap each bolt to undo it.'); }
   else if (tool === 'part') {
     if (p !== off) return lcd('Remove the old part with the ratchet first.');
-    off = null; fitted = p; const at = g.firstElementChild.getBBox?.(); setTimeout(() => at && hand(at.x + at.width / 2, at.y + at.height / 2), 30); lcd('New part fitted. Now start it up.'); draw();
+    off = null; torq = 0; fitted = p; const at = g.firstElementChild.getBBox?.(); setTimeout(() => at && hand(at.x + at.width / 2, at.y + at.height / 2), 30); lcd('New part fitted. Now start it up.'); draw();
   } else use(tool);
 }
+const extras2 = [['plugs','One plug is cracked and oily.'],['belt','Edge is frayed and split.'],['coolant','Low, with a crust round the cap.'],['battery','Terminal is corroded: 11.8 V.'],['fuses','A second fuse has blown.']];
+let done = [], torq = 0;
+function faults(j){
+  if (s.job < 2) return [j[3]];
+  const x = extras2.filter(e => e[0] !== j[3])[s.job % 4];
+  j[4][x[0]] = x[1];
+  return [j[3], x[0]];
+}
 function replace(j){
+  const all = faults(j);
+  if (all.includes(sel)) {
+    if (!done.includes(sel)) done.push(sel);
+    if (done.length < all.length) { sel = null; say('Better, but it still runs rough. There is another fault.'); lcd('1 fault fixed, 1 to find.'); return draw(); }
+    sel = j[3];
+  }
   if (sel !== j[3]) { s.tries++; s.streak = 0; sel = null; say('It still won’t run. Keep checking.'); lcd('Fault is still there.'); draw(); return save(); }
   let pay = Math.max(120 - s.tries * 30 - Math.max(seen.size - 2, 0) * 10, 20);
   if (!s.tries) pay += Math.min(s.streak++, 5) * 10;
   if (s.tools) pay = Math.round(pay * 1.5);
-  s.cash += pay; s.job++; s.tries = 0; open = false; sel = null; tool = null; seen = new Set();
+  if (all.length > 1) pay += 80;
+  done = []; s.cash += pay; s.job++; s.tries = 0; open = false; sel = null; tool = null; seen = new Set();
   sound(70,1.6,'sawtooth'); say('The engine roars into life! You earned £' + pay + '.'); draw(); save();
 }
 let view3d = null, driveAt = -1e9;
@@ -407,7 +438,7 @@ function soften(g){
   }));
 }
 function realCar(o){
-  const T = THREE, car = new T.Group(), model = window.glb.clone(true);
+  const T = THREE, car = new T.Group(), model = window.models[o.type].clone(true);
   model.traverse(m => {
     if (m.name.startsWith('Wheel_')) { m.userData.wheel = true; m.userData.axis = 'x'; }
     if (!m.isMesh) return;
@@ -417,13 +448,18 @@ function realCar(o){
     if (name === 'rim') m.material.color.set(o.rim);
     if (name === 'glass' && o.tint) m.material.opacity = .97;
   });
-  model.scale.setScalar(80); model.rotation.y = Math.PI / 2; model.position.y = o.low ? -13 : -8;
+  model.rotation.y = Math.PI / 2;
+  const size = new T.Box3().setFromObject(model).getSize(new T.Vector3());
+  model.scale.setScalar(370 / size.x);
+  const box = new T.Box3().setFromObject(model), mid = box.getCenter(new T.Vector3());
+  model.position.set(-mid.x, -box.min.y - (o.low ? 5 : 0), -mid.z);
   car.add(model);
   if (o.neon) { const glow = new T.Mesh(new T.PlaneGeometry(330, 120), new T.MeshBasicMaterial({color:'#22e0ff', transparent:true, opacity:.45})); glow.rotation.x = -Math.PI / 2; glow.position.y = 2; car.add(glow); }
   return car;
 }
 function buildCar(o){
-  if (o.type === 'gt' && window.glb) return realCar(o);
+  window.loadCar?.(o.type);
+  if (window.models?.[o.type]) return realCar(o);
   if (!cars[o.type]) o = {...o, type:'saloon'};
   const T = THREE, k = cars[o.type], ground = k.y + k.r, belt = ground - 162, car = new T.Group(), body = new T.Group();
   const mat = (color, shininess = 90, extra = {}) => new T.MeshPhysicalMaterial({color, roughness:shininess > 100 ? .28 : .55, metalness:.45, clearcoat:1, clearcoatRoughness:.08, ...extra});
@@ -490,6 +526,11 @@ function setup3d(){
     const floor = new T.Mesh(new T.CircleGeometry(250, 64), new T.MeshPhongMaterial({color:0x40474e, shininess:40}));
     floor.rotation.x = -Math.PI / 2; scene.add(floor);
     renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.001;
+    Object.assign(sun.shadow.camera, {left:-300, right:300, top:300, bottom:-300, far:1200});
+    floor.receiveShadow = true;
+    const tiles = new T.PolarGridHelper(250, 16, 5, 64, 0x6b7681, 0x59636c); tiles.position.y = .5; scene.add(tiles);
     const studio = new T.Scene(); studio.background = new T.Color('#39434d');
     [[0,300,0,500,20,200],[-300,100,100,20,120,300],[300,100,-100,20,120,300],[0,120,-350,400,60,20]].forEach(([x,y,z,w,h,d]) => {
       const lamp = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshBasicMaterial({color:0xffffff})); lamp.position.set(x,y,z); studio.add(lamp); });
@@ -532,13 +573,14 @@ function sync3d(){
       tint:on('tint'), stripes:on('stripes'), spoiler:on('spoiler'), neon:on('neon'), low:on('low')};
   } else {
     const j = jobs[s.job % jobs.length];
-    o = {type:/Pickup/.test(j[0]) ? 'pickup' : /hatch|City/.test(j[0]) ? 'hatch' : /van/.test(j[0]) ? 'suv' : /coupe|roadster/.test(j[0]) ? 'gt' : 'saloon', paint:j[1]};
+    o = {type:/Pickup/.test(j[0]) ? 'pickup' : /City/.test(j[0]) ? 'golf' : /hatch/.test(j[0]) ? 'hatch' : /van/.test(j[0]) ? 'suv' : /coupe|roadster/.test(j[0]) ? 'gt' : 'saloon', paint:j[1]};
   }
   o.rim = o.rim || '#c5ccd1';
   if (view3d.car) { view3d.scene.remove(view3d.car); view3d.car.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); }
   const key = o.type + (mine ? 'mine' : s.job);
   if (view3d.key !== key) { view3d.key = key; view3d.since = performance.now(); }
   view3d.car = buildCar(o);
+  view3d.car.traverse(m => { if (m.isMesh && !m.material.transparent) m.castShadow = true; });
   view3d.scene.add(view3d.car);
 }
 const draw2d = draw;
@@ -554,7 +596,7 @@ function extras(){
   text('h3','Drag race');
   button('Race a rival (win £150)', () => {
     const own = s.own || [];
-    const power = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430}[s.ride] + upgrades.reduce((n,u) => n + (own.includes(u[0]) && u[3] ? u[3] : 0), 0) + (own.includes('tyres') ? 40 : 0);
+    const power = {saloon:220, super:420, suv:260, hatch:200, pickup:290, gt:430, golf:180}[s.ride] + upgrades.reduce((n,u) => n + (own.includes(u[0]) && u[3] ? u[3] : 0), 0) + (own.includes('tyres') ? 40 : 0);
     const rival = 200 + Math.round(Math.random() * 300), won = power * (.85 + Math.random() * .3) > rival;
     sound(80,2,'sawtooth'); driveAt = performance.now();
     say('Rival has ' + rival + ' hp. Racing…');
