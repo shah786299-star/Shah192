@@ -25,6 +25,15 @@
   @keyframes drive{from{transform:translateX(-420px)}}
   @media (prefers-reduced-motion:reduce){#car{animation:none}}
   #c3{display:block;width:100%;aspect-ratio:5/4;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 50% 25%,#6a7884,#141a20 75%);box-shadow:0 18px 40px #0008;touch-action:pan-y;cursor:grab}
+  .back{text-align:left}
+  .part{transition:opacity .5s,filter .2s}
+  .part.sel{animation:pulse 1s infinite alternate}
+  @keyframes pulse{to{filter:drop-shadow(0 0 7px #ffd23f) brightness(1.25)}}
+  .bolt{animation:pop .35s ease-out;transform-box:fill-box;transform-origin:center}
+  @keyframes pop{from{transform:scale(0) rotate(-180deg)}}
+  #game button{animation:rise .25s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+  @media (prefers-reduced-motion:reduce){.part.sel,.bolt,#game button{animation:none}}
   .card{padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
   button{display:block;width:100%;min-height:48px;margin:8px 0;padding:12px;font:600 1rem system-ui,sans-serif;color:var(--ink);background:linear-gradient(#2b343f,#212932);border:1px solid #3a4654;border-radius:12px;cursor:pointer}
   button:active{transform:scale(.98)}
@@ -285,7 +294,7 @@ function addBolts(g){
     b.setAttribute('class','bolt');
     b.innerHTML = `<circle cx="${x}" cy="${y}" r="12" fill="#e3e8eb" stroke="#222" stroke-width="3"/><path d="M${x-5} ${y}h10M${x} ${y-5}v10" stroke="#222" stroke-width="3"/>`;
     b.onclick = () => {
-      navigator.vibrate?.(30); b.remove(); sound(420,.18,'sawtooth');
+      navigator.vibrate?.(30); b.style.pointerEvents = 'none'; b.animate?.([{transform:'none', opacity:1},{transform:'translateY(-30px) rotate(540deg)', opacity:0}], {duration:400, fill:'forwards'}); setTimeout(() => b.remove(), 400); b.onclick = null; sound(420,.18,'sawtooth');
       if (--bolts) return lcd(bolts + ' bolts left.');
       off = g.dataset.p; lcd('Part removed. Pick New part and tap the gap.'); draw();
     };
@@ -385,7 +394,7 @@ function buildCar(o){
   };
   const box = (w, h, d, color, x, y, z, parent = body) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(color)); m.position.set(x, y, z); parent.add(m); return m; };
   slab(k.body, 112, 9, mat(o.paint, 140));
-  slab(k.glass, 133, 0, mat(o.tint ? '#05080a' : '#31566e', 200));
+  k.glass.match(/M[^M]+/g).forEach(pane => slab(pane, 133, 0, mat(o.tint ? '#05080a' : '#31566e', 200)));
   const front = k.body.includes('386') ? 182 : 176, rear = -173, low = ground - 188;
   [-42, 42].forEach(z => { box(10, 9, 24, '#f4fbff', front - 2, low, z).material.emissive.set('#8899aa'); box(8, 10, 24, '#e3261b', rear + (o.type === 'suv' ? 8 : 0), low + 4, z).material.emissive.set('#550000'); });
   box(6, 14, 46, '#0c0d0e', front + 2, low - 16, 0);
@@ -393,11 +402,30 @@ function buildCar(o){
   if (o.stripes) [-69, 69].forEach(z => box(250, 4, 1, '#ffffff', 0, low + 12, z));
   if (o.spoiler) { const y = {saloon:ground - 150, super:ground - 150, suv:ground - 96}[o.type], x = o.type === 'suv' ? -150 : -158; box(34, 5, 122, '#111111', x, y, 0); [-40, 40].forEach(z => box(6, 16, 6, '#111111', x, y - 9, z)); }
   if (o.low) body.position.y = -6;
+  const half = 65, lamp = (x, y, z, c, glow) => { const m = new T.Mesh(new T.SphereGeometry(9, 20, 12), mat(c, 200, {emissive:glow})); m.scale.set(.6, .65, 1.4); m.position.set(x, y, z); body.add(m); };
+  [-38, 38].forEach(z => lamp(front + 3, low, z, '#ffffff', '#99aacc'));
+  for (let i = 0; i < 4; i++) box(4, 2, 42, '#aab4bc', front + 5, low - 11 - i * 4, 0);
+  const tag = document.createElement('canvas'); tag.width = 256; tag.height = 64;
+  const pen = tag.getContext('2d');
+  if (pen) { pen.fillStyle = '#f4f4f0'; pen.fillRect(0, 0, 256, 64); pen.fillStyle = '#111'; pen.font = 'bold 40px sans-serif'; pen.textAlign = 'center'; pen.fillText('SP26 NER', 128, 46); }
+  [[front + 9, 1], [rear - 13, -1]].forEach(([x, dir]) => { const m = new T.Mesh(new T.PlaneGeometry(46, 12), new T.MeshBasicMaterial({map:new T.CanvasTexture(tag)})); m.position.set(x, low - 22, 0); m.rotation.y = dir * Math.PI / 2; body.add(m); });
+  [-half - 1, half + 1].forEach(z => {
+    [-42, 36].forEach(x => box(1.5, belt - 34, 1, '#05070a', x, 34 + (belt - 34) / 2, z));
+    [-22, 56].forEach(x => box(18, 4, 3, '#d8dee3', x, belt - 14, z));
+    box(150, 9, 6, '#101214', 0, k.y === 218 ? 40 : 32, z);
+    [k.a - 200, k.b - 200].forEach(x => { const arch = new T.Mesh(new T.TorusGeometry(k.r + 5, 5, 10, 32, Math.PI), mat('#0b0c0d', 20)); arch.position.set(x, k.r, z); body.add(arch); });
+  });
+  [-20, 20].forEach(z => { const pipe = new T.Mesh(new T.CylinderGeometry(6, 6, 16, 20), mat('#c9ced3', 200)); pipe.rotation.z = Math.PI / 2; pipe.position.set(rear - 8, 24, z * 1.6); body.add(pipe); });
   car.add(body);
+  const blur = document.createElement('canvas'); blur.width = blur.height = 128;
+  const ink = blur.getContext('2d');
+  if (ink) { const g = ink.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, '#000e'); g.addColorStop(1, '#0000'); ink.fillStyle = g; ink.fillRect(0, 0, 128, 128); }
+  const shade = new T.Mesh(new T.PlaneGeometry(470, 230), new T.MeshBasicMaterial({map:new T.CanvasTexture(blur), transparent:true, depthWrite:false}));
+  shade.rotation.x = -Math.PI / 2; shade.position.y = 1; car.add(shade);
   [k.a - 200, k.b - 200].forEach(x => [-62, 62].forEach(z => {
     const w = new T.Group(); w.position.set(x, k.r, z); w.userData.wheel = true;
     const disc = (r, depth, color) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, depth, 40), mat(color)); m.rotation.x = Math.PI / 2; w.add(m); };
-    disc(k.r, 22, '#0c0d0e'); disc(k.r * .68, 23, o.rim); disc(k.r * .57, 24, '#22272b');
+    const tyre = new T.Mesh(new T.TorusGeometry(k.r - 7, 8, 16, 40), mat('#0c0d0e', 10, {clearcoat:0, metalness:0})); tyre.scale.z = 1.5; w.add(tyre); disc(k.r * .68, 23, o.rim); disc(k.r * .57, 24, '#22272b');
     for (let i = 0; i < 5; i++) { const sp = box(7, k.r * 1.25, 27, o.rim, 0, 0, 0, w); sp.rotation.z = i * Math.PI / 5; }
     disc(7, 30, '#e8edf0');
     car.add(w);
@@ -437,7 +465,9 @@ function setup3d(){
       if (view3d.held === null && !still) view3d.angle += .002;
       car.rotation.y = view3d.angle;
       const d = t > 0 && t < 1 ? (t < .6 ? t * t * 2200 : -(1 - t) * 1800) : 0;
-      car.position.set(Math.cos(view3d.angle) * d, 0, -Math.sin(view3d.angle) * d);
+      const arrive = still ? 0 : Math.pow(1 - Math.min(1, (now - view3d.since) / 1200), 3) * -700;
+      car.position.set(Math.cos(view3d.angle) * (d + arrive), 0, -Math.sin(view3d.angle) * (d + arrive));
+      if (arrive < -1) car.children.filter(x => x.userData.wheel).forEach(x => x.rotation.z -= .2);
       if (d) car.children.filter(x => x.userData.wheel).forEach(x => x.rotation.z -= .5);
       renderer.render(scene, camera);
     });
@@ -462,6 +492,8 @@ function sync3d(){
   }
   o.rim = o.rim || '#c5ccd1';
   if (view3d.car) { view3d.scene.remove(view3d.car); view3d.car.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); }
+  const key = o.type + (mine ? 'mine' : s.job);
+  if (view3d.key !== key) { view3d.key = key; view3d.since = performance.now(); }
   view3d.car = buildCar(o);
   view3d.scene.add(view3d.car);
 }
@@ -506,7 +538,18 @@ function extras(){
     draw();
   }]));
 }
-draw = () => { draw2d(); extras(); sync3d(); };
+let wasOpen = false;
+function addBack(){
+  if (!(mine || open) || !rides[s.ride] || s.built < order.length) return;
+  const b = document.createElement('button'); b.textContent = '← Back'; b.className = 'back';
+  b.onclick = () => { mine = false; open = false; sel = null; tool = null; cart = []; say(''); draw(); };
+  $('game').prepend(b);
+}
+draw = () => {
+  draw2d(); extras(); sync3d(); addBack();
+  if (open && !wasOpen) $('scene').animate?.([{transform:'perspective(900px) rotateX(70deg)', opacity:0},{transform:'none', opacity:1}], {duration:650, easing:'ease-out'});
+  wasOpen = open;
+};
 db.auth.getUser().then(({data}) => {
   if (!data.user) return leave();
   Object.assign(s, data.user.user_metadata.garage);
