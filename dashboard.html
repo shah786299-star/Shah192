@@ -95,16 +95,8 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
   import * as T from 'three';
-  import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
   window.THREE = T;
-  window.redraw?.();
-  const files = {gt:'car.glb', golf:'golf.glb', audi:'audi.glb'};
   window.models = {};
-  window.loadCar = type => {
-    if (!files[type] || type in window.models) return;
-    window.models[type] = null;
-    new GLTFLoader().load(files[type], g => { window.models[type] = g.scene; window.redraw?.(); });
-  };
   window.redraw?.();
 </script>
 <script>
@@ -122,11 +114,13 @@ if (guest) {
 
 const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><g class="part" data-p="air" tabindex="0" role="button" aria-label="Air filter"><rect x="318" y="22" width="64" height="40" rx="8" fill="#c9b27a" stroke="#111" stroke-width="2"/><text x="350" y="45">Air filter</text></g><g class="part" data-p="coil" tabindex="0" role="button" aria-label="Ignition coil"><rect x="24" y="22" width="62" height="38" rx="8" fill="#7a2f2f" stroke="#111" stroke-width="2"/><text x="55" y="45">Ignition coil</text></g><g class="part" data-p="oil" tabindex="0" role="button" aria-label="Oil filter"><circle cx="133" cy="264" r="24" fill="#c5651d" stroke="#111" stroke-width="2"/><text x="133" y="268">Oil filter</text></g><g class="part" data-p="brake" tabindex="0" role="button" aria-label="Brake fluid"><circle cx="272" cy="264" r="24" fill="#d8c56a" stroke="#111" stroke-width="2"/><text x="272" y="268">Brake fluid</text></g>`;
 const rides = {
-  saloon:'Falkner sports saloon', super:'Veloce supercar', suv:'Tundra 4x4',
-  hatch:'Pico hot hatch', pickup:'Mesa pickup', gt:'Apex GT coupe',
-  golf:'Retro GTi hatch', audi:'Executive V8 saloon',
-  estate:'Touring estate', muscle:'V8 muscle coupe', rally:'Rally spec hatch',
-  electric:'Volt electric GT', roadster:'Coastal roadster', van:'Workshop panel van'
+  saloon:'Bavarian M-Sport saloon', super:'Veloce mid-engine supercar', suv:'Premium German 4x4',
+  hatch:'British VXR-style hot hatch', pickup:'Utility double-cab pickup', gt:'Grand touring coupe',
+  golf:'German GTI-style hatchback', audi:'Quattro-style executive saloon',
+  estate:'Luxury touring estate', muscle:'American V8 muscle coupe', rally:'Rally homologation hatch',
+  electric:'Modern electric GT', roadster:'Luxury roadster', van:'European panel van',
+  bmw:'BMW-inspired M Sport saloon', mercedes:'Mercedes-inspired luxury saloon',
+  vauxhall:'Vauxhall-inspired hot hatch', volkswagen:'Volkswagen-inspired hatchback'
 };
 const cars = {
   hatch:{r:33, y:222, a:100, b:300, body:'M48 222V178Q52 168 64 150L88 122Q96 114 112 114H212Q232 116 250 132L288 162L356 172Q374 178 376 192V222H337A37 37 0 0 0 263 222H137A37 37 0 0 0 63 222Z', glass:'M80 158L100 124H156V158ZM166 124H210C228 128 248 144 266 158H166Z'},
@@ -144,6 +138,10 @@ const cars = {
   roadster:{r:34,y:222,a:96,b:308,body:'M18 222L28 190L72 178L118 158Q164 142 218 150L274 176L370 188L388 222H347A39 39 0 0 0 269 222H135A39 39 0 0 0 57 222Z',glass:'M146 164Q183 148 222 158L250 176H130Z'},
   van:{r:40,y:218,a:94,b:310,body:'M22 214V116Q22 104 42 104H250Q270 106 282 132L310 160L372 170Q386 176 386 192V214H354A44 44 0 0 0 266 214H134A44 44 0 0 0 46 214Z',glass:'M42 118H120V154H42ZM132 118H220V154H132ZM230 118H250L278 154H230Z'}
 };
+cars.bmw = cars.saloon;
+cars.mercedes = cars.saloon;
+cars.vauxhall = cars.hatch;
+cars.volkswagen = cars.golf;
 const wheel = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#0c0d0e"/><circle cx="${x}" cy="${y}" r="${r-4}" fill="none" stroke="#2c3135" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="#c5ccd1"/><circle cx="${x}" cy="${y}" r="${r*.56}" fill="#23282c"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#6f777e"/><path d="M${x+r*.2} ${y-r*.42}a${r*.46} ${r*.46} 0 0 1 ${r*.24} ${r*.55}" fill="none" stroke="#d3231a" stroke-width="7"/>` +
   [0,72,144,216,288].map(d => `<path transform="rotate(${d} ${x} ${y})" d="M${x-3} ${y}L${x-6} ${y-r*.66}H${x+6}L${x+3} ${y}Z" fill="#c5ccd1"/>`).join('') + `<circle cx="${x}" cy="${y}" r="6" fill="#e8edf0" stroke="#333"/>`;
 const carArt = (c, type) => { const k = cars[type] || cars.saloon; return `<defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#9fc4dc"/><stop offset=".45" stop-color="#22333f"/><stop offset="1" stop-color="#0b1116"/></linearGradient><radialGradient id="room" cx=".5" cy=".2" r=".9"><stop stop-color="#6a7884"/><stop offset="1" stop-color="#1b2127"/></radialGradient></defs>
@@ -528,8 +526,6 @@ function realCar(o){
   return car;
 }
 function buildCar(o){
-  window.loadCar?.(o.type);
-  if (window.models?.[o.type]) return realCar(o);
   if (!cars[o.type]) o = {...o, type:'saloon'};
   const T = THREE, k = cars[o.type], ground = k.y + k.r, belt = ground - 162, car = new T.Group(), body = new T.Group();
   const mat = (color, shininess = 90, extra = {}) => new T.MeshPhysicalMaterial({color, roughness:shininess > 100 ? .28 : .55, metalness:.45, clearcoat:1, clearcoatRoughness:.08, ...extra});
@@ -566,6 +562,84 @@ function buildCar(o){
     [k.a - 200, k.b - 200].forEach(x => { const arch = new T.Mesh(new T.TorusGeometry(k.r + 5, 5, 10, 32, Math.PI), mat('#0b0c0d', 20)); arch.position.set(x, k.r, z); body.add(arch); });
   });
   [-20, 20].forEach(z => { const pipe = new T.Mesh(new T.CylinderGeometry(6, 6, 16, 20), mat('#c9ced3', 200)); pipe.rotation.z = Math.PI / 2; pipe.position.set(rear - 8, 24, z * 1.6); body.add(pipe); });
+  // Model-specific front fascias: distinct premium design languages, without counterfeit badges.
+  const fascia = ({saloon:'bmw',bmw:'bmw',audi:'audi',mercedes:'mercedes',vauxhall:'vauxhall',vaux:'vauxhall',golf:'vw',volkswagen:'vw',hatch:'vauxhall',suv:'mercedes',estate:'audi',van:'vw',gt:'audi',super:'super',muscle:'muscle',rally:'vw',electric:'electric',roadster:'mercedes',pickup:'muscle'})[o.type] || 'bmw';
+  const frontMat = mat('#080b0e', 30), chromeMat = mat('#aeb8c2', 180), blackTrim = mat('#11161b', 30);
+  const fasciaBox = (w,h,d,color,x,y,z, parent=body) => box(w,h,d,color,x,y,z,parent);
+  // Deep bumper, lower air dam and sculpted side intakes.
+  fasciaBox(8,18,106,'#151a1f',front+1,low-23,0);
+  fasciaBox(8,5,116,'#080b0e',front+5,low-33,0);
+  [-43,43].forEach(z=>{
+    fasciaBox(7,13,19,'#090d11',front+4,low-25,z);
+    fasciaBox(8,3,14,'#65717a',front+7,low-24,z);
+  });
+  if(fascia==='bmw'){
+    // Twin upright kidney-style grille, signature paired vertical openings.
+    [-17,17].forEach(z=>{
+      const g=fasciaBox(7,27,24,'#05080b',front+5,low-18,z);
+      g.material=mat('#05080b',25);
+      for(let i=-2;i<=2;i++) fasciaBox(2,22,2,'#8b969f',front+9,low-18,z+i*4);
+      fasciaBox(2,30,2,'#b6c0c8',front+10,low-18,z-13);
+      fasciaBox(2,30,2,'#b6c0c8',front+10,low-18,z+13);
+    });
+  } else if(fascia==='audi'){
+    fasciaBox(8,31,72,'#080b0e',front+5,low-18,0);
+    [-3,3].forEach(y=>fasciaBox(2,1,64,'#8b969f',front+10,low-18+y,0));
+    fasciaBox(2,33,76,'#aeb8c2',front+9,low-18,0);
+  } else if(fascia==='mercedes'){
+    fasciaBox(8,26,76,'#080b0e',front+5,low-17,0);
+    fasciaBox(2,22,70,'#aeb8c2',front+10,low-17,0);
+    fasciaBox(2,22,3,'#d8e0e6',front+11,low-17,0);
+    [-1,1].forEach(z=>fasciaBox(2,3,60,'#7c8992',front+10,low-17,z*18));
+  } else if(fascia==='vauxhall'){
+    fasciaBox(8,19,82,'#080b0e',front+5,low-17,0);
+    fasciaBox(2,3,78,'#aeb8c2',front+10,low-14,0);
+    fasciaBox(2,3,78,'#aeb8c2',front+10,low-20,0);
+  } else if(fascia==='vw'){
+    fasciaBox(8,17,80,'#090d11',front+5,low-17,0);
+    [-1,1].forEach(y=>fasciaBox(2,2,76,'#b9c2c9',front+10,low-17+y*5,0));
+    fasciaBox(8,7,48,'#151a1f',front+5,low-32,0);
+  } else if(fascia==='super' || fascia==='electric'){
+    fasciaBox(8,23,92,fascia==='electric'?'#111a20':'#080b0e',front+5,low-19,0);
+    for(let i=-4;i<=4;i++) fasciaBox(2,17,2,'#84919b',front+9,low-19,i*9);
+  } else {
+    fasciaBox(8,24,88,'#080b0e',front+5,low-19,0);
+    for(let i=-3;i<=3;i++) fasciaBox(2,2,78,'#7d8992',front+9,low-19+i*3,0);
+  }
+  // Full-width light signatures, side mirrors, flush handles, glass roof and sill trim.
+  const lightColor = mat('#dceeff',150,{emissive:'#7899b5',emissiveIntensity:.32});
+  [-39,39].forEach(z=>{
+    const lampMesh=new T.Mesh(new T.BoxGeometry(4,8,28),lightColor);
+    lampMesh.position.set(front+8,low-7,z); body.add(lampMesh);
+    fasciaBox(16,7,11,o.paint,24,belt+5,z*1.04);
+    fasciaBox(9,5,4,'#111820',24,belt+3,z*1.08);
+    fasciaBox(5,4,13,'#dce4e9',-34,belt+7,z*1.03);
+    fasciaBox(5,5,10,'#111820',-34,belt+6,z*1.08);
+    fasciaBox(150,5,4,'#171c21',-5,34,z*1.01);
+    fasciaBox(3,3,16,'#d7e0e5',-5,36,z*1.04);
+  });
+  // Rear LED light bar and diffuser/exhaust finishers.
+  fasciaBox(5,12,92,'#350b0d',rear-4,low-9,0);
+  fasciaBox(7,4,88,'#d52a24',rear-8,low-8,0);
+  fasciaBox(7,12,16,'#090d11',rear-6,low-25,-35);
+  fasciaBox(7,12,16,'#090d11',rear-6,low-25,35);
+  // Door shut lines and subtle pressed shoulder creases on both flanks.
+  [-1,1].forEach(side=>{
+    const lineMat=new T.LineBasicMaterial({color:0x202830,transparent:true,opacity:.9});
+    const points=[new T.Vector3(-110, belt-3, side*66),new T.Vector3(-105,low+18,side*67),new T.Vector3(42,low+18,side*67),new T.Vector3(48,belt-2,side*66)];
+    body.add(new T.Line(new T.BufferGeometry().setFromPoints(points),lineMat));
+    const crease=[new T.Vector3(-155,low+37,side*67),new T.Vector3(-70,low+43,side*68),new T.Vector3(70,low+42,side*68),new T.Vector3(150,low+34,side*67)];
+    body.add(new T.Line(new T.BufferGeometry().setFromPoints(crease),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.16})));
+  });
+  // A-pillars, roof rails and panoramic roof glass make the silhouette read as a complete car.
+  const roofMat=mat('#111820',55);
+  [-55,55].forEach(z=>{
+    const pillar=new T.Mesh(new T.CylinderGeometry(3,4,52,10),roofMat);
+    pillar.position.set(22,belt+23,z); pillar.rotation.z=.32; body.add(pillar);
+  });
+  if(['suv','estate','van'].includes(o.type)) {
+    [-48,48].forEach(z=>fasciaBox(5,5,3,'#9da8b0',-8,belt+32,z));
+  }
   car.add(body);
   // Detailed cabin: seats, bolsters, centre console, steering wheel and working-style dash display.
   const cabin=new T.Group();
@@ -588,6 +662,24 @@ function buildCar(o){
   const display=new T.Mesh(new T.BoxGeometry(3,19,32),displayMat); display.position.set(88,103,0); cabin.add(display);
   cabinBox(8,3,20,'#777f87',90,90,0);
   [-12,12].forEach(z=>cabinBox(5,2,10,'#c2a35d',68,91,z));
+  // Door cards, arm rests, gear selector, pedals and a detailed instrument binnacle.
+  [-1,1].forEach(side=>{
+    cabinBox(5,24,42,'#10151a',-12,75,side*56);
+    cabinBox(8,5,34,'#343b43',-4,83,side*56);
+    cabinBox(4,3,14,'#a9b3bb',-4,89,side*56);
+  });
+  cabinBox(12,8,12,'#202832',60,91,-12);
+  cabinBox(5,17,5,'#aeb8c2',62,101,-12);
+  cabinBox(3,3,12,'#d9e0e5',92,83,0);
+  // Digital instrument cluster and metallic steering spokes.
+  cabinBox(4,18,38,'#06111b',45,109,-39);
+  cabinBox(2,2,24,'#25b7e8',48,110,-39);
+  [-9,9].forEach(z=>cabinBox(2,17,2,'#b7c0c8',47,103,-39+z));
+  // Seat stitching gives the upholstery a more finished, sculpted appearance.
+  [-34,34].forEach(z=>{
+    cabinBox(2,39,2,'#b18b65',-42,83,z-17);
+    cabinBox(2,39,2,'#b18b65',-42,83,z+17);
+  });
   car.add(cabin);
   const blur = document.createElement('canvas'); blur.width = blur.height = 128;
   const ink = blur.getContext('2d');
@@ -610,7 +702,7 @@ function setup3d(){
   try {
     const T = THREE, renderer = new T.WebGLRenderer({canvas:$('c3'), antialias:true, alpha:true});
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1.25, 1, 3000);
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1.25, 1, 3000);
     camera.position.set(0, 245, 790); camera.lookAt(0, 55, 0);
     scene.add(new T.HemisphereLight(0xe7f3ff, 0x252a30, 2.0));
     const fill = new T.PointLight(0xffa36b, 260, 900); fill.position.set(-260,180,260); scene.add(fill);
@@ -624,7 +716,7 @@ function setup3d(){
     const ring = new T.Mesh(new T.TorusGeometry(255, 1.8, 10, 120), new T.MeshBasicMaterial({color:0xff6a2b}));
     ring.rotation.x = Math.PI/2; ring.position.y = .5; scene.add(ring);
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.outputColorSpace = T.SRGBColorSpace;
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.001;
     Object.assign(sun.shadow.camera, {left:-300, right:300, top:300, bottom:-300, far:1200});
     floor.receiveShadow = true;
@@ -634,6 +726,19 @@ function setup3d(){
     const studio = new T.Scene(); studio.background = new T.Color('#39434d');
     [[0,300,0,500,20,200],[-300,100,100,20,120,300],[300,100,-100,20,120,300],[0,120,-350,400,60,20]].forEach(([x,y,z,w,h,d]) => {
       const lamp = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshBasicMaterial({color:0xffffff})); lamp.position.set(x,y,z); studio.add(lamp); });
+    // Premium workshop architecture: overhead luminous strips and dark wall bays.
+    const stripMat=new T.MeshBasicMaterial({color:0xeaf5ff});
+    [-260,-130,0,130,260].forEach(x=>{
+      const strip=new T.Mesh(new T.BoxGeometry(9,2,760),stripMat);strip.position.set(x,315,-80);scene.add(strip);
+    });
+    [-1,1].forEach(side=>{
+      const wall=new T.Mesh(new T.BoxGeometry(18,230,980),new T.MeshStandardMaterial({color:0x171e25,roughness:.82,metalness:.18}));
+      wall.position.set(side*590,110,0);scene.add(wall);
+      for(let i=0;i<7;i++){
+        const panel=new T.Mesh(new T.BoxGeometry(2,155,5),new T.MeshBasicMaterial({color:0x52616d}));
+        panel.position.set(side*579,120,-390+i*130);scene.add(panel);
+      }
+    });
     scene.environment = new T.PMREMGenerator(renderer).fromScene(studio, .02).texture;
     view3d = {renderer, scene, camera, car:null, angle:-.6, held:null};
     const c = $('c3');
@@ -748,7 +853,7 @@ function extras(){
   } else if(media==='Reverse camera'){
     content.innerHTML='<div style="height:150px;border-radius:9px;background:repeating-linear-gradient(0deg,#1c2929 0 22px,#263b35 22px 44px);display:grid;place-items:center;color:#baf5d0;font-size:1.2rem">▱  REAR VIEW  ▱</div><p style="color:#d5e8f5">Parking guidelines • Simulated camera feed</p>';
   } else if(media==='Vehicle info'){
-    const hp={saloon:220,super:520,suv:260,hatch:200,pickup:290,gt:430,golf:180,audi:450,estate:240,muscle:480,rally:310,electric:460,roadster:350,van:190}[s.ride]||220;
+    const hp={saloon:340,bmw:420,mercedes:380,vauxhall:280,volkswagen:220,super:620,suv:320,hatch:280,pickup:310,gt:430,golf:245,audi:450,estate:280,muscle:480,rally:310,electric:460,roadster:350,van:190}[s.ride]||220;
     content.innerHTML='<b>'+hp+' HP</b><p style="color:#d5e8f5">Odometer: '+(12450+s.job*18)+' mi<br>Service status: '+(s.job%4===0?'Service due soon':'All checks passed')+'<br>Workshop jobs completed: '+s.job+'</p>';
   } else if(media==='YouTube'){
     content.textContent='Play a YouTube video in the built-in player. Paste a video link or video ID.';
