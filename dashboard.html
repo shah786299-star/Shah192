@@ -95,8 +95,34 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
   import * as T from 'three';
+  import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
   window.THREE = T;
   window.models = {};
+  window.modelLoading = {};
+  // Real, textured CC0 GLB vehicles. Loaded only when selected to keep startup light.
+  const vehicleAssets = {
+    saloon:'realistic-modern-car', bmw:'silver-sedan-car', audi:'black-luxury-car', mercedes:'black-sedan-car',
+    hatch:'blue-hatchback-car', vauxhall:'2000s-sport-compact-car', golf:'beige-hatchback-car', volkswagen:'blue-hatchback-car',
+    super:'supercar', gt:'black-sports-car', muscle:'red-sports-car', rally:'jdm-tuner-sports-car',
+    electric:'electric-hypercar', roadster:'blue-sports-car', suv:'black-suv', estate:'1990s-family-sedan',
+    pickup:'blue-crossover-suv', van:'beige-sedan-car'
+  };
+  const loader = new GLTFLoader();
+  window.loadRealCar = type => {
+    const slug = vehicleAssets[type];
+    if (!slug || window.models[type] || window.modelLoading[type]) return;
+    window.modelLoading[type] = true;
+    loader.load(`https://mint.gg/free-3d-models/download/${slug}.glb`, gltf => {
+      window.models[type] = gltf.scene;
+      window.modelLoading[type] = false;
+      window.redraw?.();
+    }, undefined, err => {
+      window.modelLoading[type] = false;
+      console.warn('Could not load 3D vehicle:', slug, err);
+      window.vehicleLoadErrors ||= {}; window.vehicleLoadErrors[type] = true;
+      window.redraw?.();
+    });
+  };
   window.redraw?.();
 </script>
 <script>
@@ -114,8 +140,8 @@ if (guest) {
 
 const BAY = `<defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#dfe5e9"/><stop offset="1" stop-color="#4d565e"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#4a535b"/><stop offset="1" stop-color="#15191d"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#4d86e0"/><stop offset="1" stop-color="#102c5c"/></linearGradient></defs><rect x="8" y="8" width="384" height="304" rx="30" fill="#161c21" stroke="#111" stroke-width="2"/><path d="M130 66C95 90 140 100 150 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M272 66C300 80 250 90 250 108" fill="none" stroke="#0b0b0b" stroke-width="13" stroke-linecap="round" pointer-events="none"/><path d="M42 80C10 110 15 250 45 250" fill="none" stroke="#c22" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M83 78C110 45 110 120 122 130" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="M95 180C125 190 110 215 122 220" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round" pointer-events="none"/><g class="part" data-p="rad" tabindex="0" role="button" aria-label="Radiator fan"><rect x="100" y="18" width="200" height="48" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="150" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><circle cx="250" cy="42" r="19" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="40">Radiator fan</text></g><g class="part" data-p="block" tabindex="0" role="button" aria-label="Engine block"><rect x="120" y="95" width="160" height="140" rx="14" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="200" y="226">Engine block</text></g><g class="part" data-p="pistons" tabindex="0" role="button" aria-label="Pistons"><rect x="135" y="180" width="130" height="30" rx="8" fill="#3c444a" stroke="#111" stroke-width="2"/><circle cx="153" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="184" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="216" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><circle cx="247" cy="195" r="11" fill="#cfd6da" stroke="#111" stroke-width="2"/><text x="200" y="205">Pistons</text></g><g class="part" data-p="head" tabindex="0" role="button" aria-label="Cylinder head"><rect x="132" y="105" width="136" height="70" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="200" y="120">Cylinder head</text></g><g class="part" data-p="plugs" tabindex="0" role="button" aria-label="Spark plugs"><rect x="140" y="135" width="120" height="22" rx="8" fill="#2f363b" stroke="#111" stroke-width="2"/><circle cx="155" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="185" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="215" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="245" cy="146" r="7" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="167">Spark plugs</text></g><g class="part" data-p="belt" tabindex="0" role="button" aria-label="Drive belt"><path d="M292 112L348 92V152L292 190Z" fill="none" stroke="#050505" stroke-width="11"/><text x="318" y="168">Drive belt</text></g><g class="part" data-p="alt" tabindex="0" role="button" aria-label="Alternator"><circle cx="343" cy="115" r="27" fill="url(#steel)" stroke="#111" stroke-width="2"/><text x="343" y="120">Alternator</text></g><g class="part" data-p="battery" tabindex="0" role="button" aria-label="Battery"><rect x="24" y="82" width="76" height="58" rx="8" fill="url(#blue)" stroke="#111" stroke-width="2"/><rect x="34" y="74" width="14" height="10" rx="2" fill="#d33" stroke="#111" stroke-width="2"/><rect x="76" y="74" width="14" height="10" rx="2" fill="#ddd" stroke="#111" stroke-width="2"/><text x="62" y="115">Battery</text></g><g class="part" data-p="fuses" tabindex="0" role="button" aria-label="Fuse box"><rect x="28" y="160" width="68" height="40" rx="8" fill="url(#dark)" stroke="#111" stroke-width="2"/><text x="62" y="185">Fuse box</text></g><g class="part" data-p="starter" tabindex="0" role="button" aria-label="Starter motor"><rect x="30" y="235" width="76" height="44" rx="20" fill="#8a6d3b" stroke="#111" stroke-width="2"/><text x="68" y="262">Starter motor</text></g><g class="part" data-p="pump" tabindex="0" role="button" aria-label="Fuel pump"><rect x="162" y="258" width="76" height="44" rx="8" fill="#4d7c57" stroke="#111" stroke-width="2"/><text x="200" y="285">Fuel pump</text></g><g class="part" data-p="coolant" tabindex="0" role="button" aria-label="Coolant"><rect x="305" y="205" width="60" height="40" rx="8" fill="#d9c7e8" stroke="#111" stroke-width="2"/><text x="335" y="229">Coolant</text></g><g class="part" data-p="relay" tabindex="0" role="button" aria-label="Fan relay"><rect x="310" y="260" width="50" height="34" rx="8" fill="#333" stroke="#111" stroke-width="2"/><text x="335" y="281">Fan relay</text></g><g class="part" data-p="air" tabindex="0" role="button" aria-label="Air filter"><rect x="318" y="22" width="64" height="40" rx="8" fill="#c9b27a" stroke="#111" stroke-width="2"/><text x="350" y="45">Air filter</text></g><g class="part" data-p="coil" tabindex="0" role="button" aria-label="Ignition coil"><rect x="24" y="22" width="62" height="38" rx="8" fill="#7a2f2f" stroke="#111" stroke-width="2"/><text x="55" y="45">Ignition coil</text></g><g class="part" data-p="oil" tabindex="0" role="button" aria-label="Oil filter"><circle cx="133" cy="264" r="24" fill="#c5651d" stroke="#111" stroke-width="2"/><text x="133" y="268">Oil filter</text></g><g class="part" data-p="brake" tabindex="0" role="button" aria-label="Brake fluid"><circle cx="272" cy="264" r="24" fill="#d8c56a" stroke="#111" stroke-width="2"/><text x="272" y="268">Brake fluid</text></g>`;
 const rides = {
-  saloon:'Bavarian M-Sport saloon', super:'Veloce mid-engine supercar', suv:'Premium German 4x4',
-  hatch:'British VXR-style hot hatch', pickup:'Utility double-cab pickup', gt:'Grand touring coupe',
+  saloon:'Modern performance saloon', super:'Mid-engine supercar', suv:'Full-size luxury SUV',
+  hatch:'Modern hot hatch', pickup:'Sport utility pickup', gt:'Grand touring sports coupe',
   golf:'German GTI-style hatchback', audi:'Quattro-style executive saloon',
   estate:'Luxury touring estate', muscle:'American V8 muscle coupe', rally:'Rally homologation hatch',
   electric:'Modern electric GT', roadster:'Luxury roadster', van:'European panel van',
@@ -508,21 +534,27 @@ function soften(g){
 function realCar(o){
   const T = THREE, car = new T.Group(), model = window.models[o.type].clone(true);
   model.traverse(m => {
-    if (m.name.startsWith('Wheel_')) { m.userData.wheel = true; m.userData.axis = 'x'; }
     if (!m.isMesh) return;
     m.geometry = m.geometry.clone();
-    const name = m.material.name;
-    m.material = name === 'paint' ? new T.MeshPhysicalMaterial({color:o.paint, metalness:.55, roughness:o.matte ? .8 : .3, clearcoat:o.matte ? 0 : 1, clearcoatRoughness:.05}) : m.material.clone();
-    if (name === 'rim') m.material.color.set(o.rim);
-    if (name === 'glass' && o.tint) m.material.opacity = .97;
+    const cloneMaterial = material => {
+      const out = material.clone();
+      // Keep the GLB's embedded base-colour, roughness and normal textures intact.
+      if (out.name === 'paint' && o.paint) out.color.set(o.paint);
+      if (out.name === 'rim' && o.rim) out.color.set(o.rim);
+      if (out.name === 'glass') { out.transparent = true; out.opacity = o.tint ? .72 : .94; }
+      return out;
+    };
+    m.material = Array.isArray(m.material) ? m.material.map(cloneMaterial) : cloneMaterial(m.material);
   });
+  // Source GLBs are Y-up and have their long axis along Z; rotate to the garage's X-forward axis.
   model.rotation.y = Math.PI / 2;
-  const size = new T.Box3().setFromObject(model).getSize(new T.Vector3());
-  model.scale.setScalar(370 / size.x);
+  let size = new T.Box3().setFromObject(model).getSize(new T.Vector3());
+  const longest = Math.max(size.x, size.y, size.z);
+  model.scale.setScalar(370 / longest);
   const box = new T.Box3().setFromObject(model), mid = box.getCenter(new T.Vector3());
-  model.position.set(-mid.x, -box.min.y - (o.low ? 5 : 0), -mid.z);
+  model.position.set(-mid.x, -box.min.y, -mid.z);
   car.add(model);
-  if (o.neon) { const glow = new T.Mesh(new T.PlaneGeometry(330, 120), new T.MeshBasicMaterial({color:'#22e0ff', transparent:true, opacity:.45})); glow.rotation.x = -Math.PI / 2; glow.position.y = 2; car.add(glow); }
+  if (o.neon) { const glow = new T.Mesh(new T.PlaneGeometry(330, 120), new T.MeshBasicMaterial({color:'#22e0ff', transparent:true, opacity:.25})); glow.rotation.x = -Math.PI / 2; glow.position.y = 2; car.add(glow); }
   return car;
 }
 function buildCar(o){
@@ -533,371 +565,4 @@ function buildCar(o){
     let g = new T.ExtrudeGeometry(shapeOf(path, ground), {depth, bevelEnabled:bevel > 0, bevelSize:bevel, bevelThickness:bevel, bevelSegments:4, curveSegments:24});
     g.translate(0, 0, -depth / 2);
     g = smooth(g);
-    const v = g.attributes.position;
-    for (let i = 0; i < v.count; i++) v.setZ(i, v.getZ(i) * (1 - .26 * Math.min(1, Math.max(0, (v.getY(i) - belt) / 55))));
-    soften(g);
-    body.add(new T.Mesh(g, m));
-  };
-  const box = (w, h, d, color, x, y, z, parent = body) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(color)); m.position.set(x, y, z); parent.add(m); return m; };
-  slab(k.body, 112, 9, mat(o.paint, 140));
-  k.glass.match(/M[^M]+/g).forEach(pane => slab(pane, 133, 0, mat(o.tint ? '#05080a' : '#31566e', 200)));
-  const front = k.body.includes('386') ? 182 : 176, rear = -173, low = ground - 188;
-  [-42, 42].forEach(z => { box(10, 9, 24, '#f4fbff', front - 2, low, z).material.emissive.set('#8899aa'); box(8, 10, 24, '#e3261b', rear + (o.type === 'suv' ? 8 : 0), low + 4, z).material.emissive.set('#550000'); });
-  box(6, 14, 46, '#0c0d0e', front + 2, low - 16, 0);
-  [-66, 66].forEach(z => box(16, 10, 14, o.paint, 68, belt + 8, z));
-  if (o.stripes) [-69, 69].forEach(z => box(250, 4, 1, '#ffffff', 0, low + 12, z));
-  if (o.spoiler) { const y = {saloon:ground - 150, super:ground - 150, suv:ground - 96, hatch:ground - 108, pickup:ground - 152}[o.type], x = {suv:-150, hatch:-130}[o.type] || -158; box(34, 5, 122, '#111111', x, y, 0); [-40, 40].forEach(z => box(6, 16, 6, '#111111', x, y - 9, z)); }
-  if (o.low) body.position.y = -6;
-  const half = 65, lamp = (x, y, z, c, glow) => { const m = new T.Mesh(new T.SphereGeometry(9, 20, 12), mat(c, 200, {emissive:glow})); m.scale.set(.6, .65, 1.4); m.position.set(x, y, z); body.add(m); };
-  [-38, 38].forEach(z => lamp(front + 3, low, z, '#ffffff', '#99aacc'));
-  for (let i = 0; i < 4; i++) box(4, 2, 42, '#aab4bc', front + 5, low - 11 - i * 4, 0);
-  const tag = document.createElement('canvas'); tag.width = 256; tag.height = 64;
-  const pen = tag.getContext('2d');
-  if (pen) { pen.fillStyle = '#f4f4f0'; pen.fillRect(0, 0, 256, 64); pen.fillStyle = '#111'; pen.font = 'bold 40px sans-serif'; pen.textAlign = 'center'; pen.fillText(s.plate || 'SP26 NER', 128, 46); }
-  [[front + 9, 1], [rear - 13, -1]].forEach(([x, dir]) => { const m = new T.Mesh(new T.PlaneGeometry(46, 12), new T.MeshBasicMaterial({map:new T.CanvasTexture(tag)})); m.position.set(x, low - 22, 0); m.rotation.y = dir * Math.PI / 2; body.add(m); });
-  [-half - 1, half + 1].forEach(z => {
-    [-42, 36].forEach(x => box(1.5, belt - 34, 1, '#05070a', x, 34 + (belt - 34) / 2, z));
-    [-22, 56].forEach(x => box(18, 4, 3, '#d8dee3', x, belt - 14, z));
-    box(150, 9, 6, '#101214', 0, k.y === 218 ? 40 : 32, z);
-    [k.a - 200, k.b - 200].forEach(x => { const arch = new T.Mesh(new T.TorusGeometry(k.r + 5, 5, 10, 32, Math.PI), mat('#0b0c0d', 20)); arch.position.set(x, k.r, z); body.add(arch); });
-  });
-  [-20, 20].forEach(z => { const pipe = new T.Mesh(new T.CylinderGeometry(6, 6, 16, 20), mat('#c9ced3', 200)); pipe.rotation.z = Math.PI / 2; pipe.position.set(rear - 8, 24, z * 1.6); body.add(pipe); });
-  // Model-specific front fascias: distinct premium design languages, without counterfeit badges.
-  const fascia = ({saloon:'bmw',bmw:'bmw',audi:'audi',mercedes:'mercedes',vauxhall:'vauxhall',vaux:'vauxhall',golf:'vw',volkswagen:'vw',hatch:'vauxhall',suv:'mercedes',estate:'audi',van:'vw',gt:'audi',super:'super',muscle:'muscle',rally:'vw',electric:'electric',roadster:'mercedes',pickup:'muscle'})[o.type] || 'bmw';
-  const frontMat = mat('#080b0e', 30), chromeMat = mat('#aeb8c2', 180), blackTrim = mat('#11161b', 30);
-  const fasciaBox = (w,h,d,color,x,y,z, parent=body) => box(w,h,d,color,x,y,z,parent);
-  // Deep bumper, lower air dam and sculpted side intakes.
-  fasciaBox(8,18,106,'#151a1f',front+1,low-23,0);
-  fasciaBox(8,5,116,'#080b0e',front+5,low-33,0);
-  [-43,43].forEach(z=>{
-    fasciaBox(7,13,19,'#090d11',front+4,low-25,z);
-    fasciaBox(8,3,14,'#65717a',front+7,low-24,z);
-  });
-  if(fascia==='bmw'){
-    // Twin upright kidney-style grille, signature paired vertical openings.
-    [-17,17].forEach(z=>{
-      const g=fasciaBox(7,27,24,'#05080b',front+5,low-18,z);
-      g.material=mat('#05080b',25);
-      for(let i=-2;i<=2;i++) fasciaBox(2,22,2,'#8b969f',front+9,low-18,z+i*4);
-      fasciaBox(2,30,2,'#b6c0c8',front+10,low-18,z-13);
-      fasciaBox(2,30,2,'#b6c0c8',front+10,low-18,z+13);
-    });
-  } else if(fascia==='audi'){
-    fasciaBox(8,31,72,'#080b0e',front+5,low-18,0);
-    [-3,3].forEach(y=>fasciaBox(2,1,64,'#8b969f',front+10,low-18+y,0));
-    fasciaBox(2,33,76,'#aeb8c2',front+9,low-18,0);
-  } else if(fascia==='mercedes'){
-    fasciaBox(8,26,76,'#080b0e',front+5,low-17,0);
-    fasciaBox(2,22,70,'#aeb8c2',front+10,low-17,0);
-    fasciaBox(2,22,3,'#d8e0e6',front+11,low-17,0);
-    [-1,1].forEach(z=>fasciaBox(2,3,60,'#7c8992',front+10,low-17,z*18));
-  } else if(fascia==='vauxhall'){
-    fasciaBox(8,19,82,'#080b0e',front+5,low-17,0);
-    fasciaBox(2,3,78,'#aeb8c2',front+10,low-14,0);
-    fasciaBox(2,3,78,'#aeb8c2',front+10,low-20,0);
-  } else if(fascia==='vw'){
-    fasciaBox(8,17,80,'#090d11',front+5,low-17,0);
-    [-1,1].forEach(y=>fasciaBox(2,2,76,'#b9c2c9',front+10,low-17+y*5,0));
-    fasciaBox(8,7,48,'#151a1f',front+5,low-32,0);
-  } else if(fascia==='super' || fascia==='electric'){
-    fasciaBox(8,23,92,fascia==='electric'?'#111a20':'#080b0e',front+5,low-19,0);
-    for(let i=-4;i<=4;i++) fasciaBox(2,17,2,'#84919b',front+9,low-19,i*9);
-  } else {
-    fasciaBox(8,24,88,'#080b0e',front+5,low-19,0);
-    for(let i=-3;i<=3;i++) fasciaBox(2,2,78,'#7d8992',front+9,low-19+i*3,0);
-  }
-  // Full-width light signatures, side mirrors, flush handles, glass roof and sill trim.
-  const lightColor = mat('#dceeff',150,{emissive:'#7899b5',emissiveIntensity:.32});
-  [-39,39].forEach(z=>{
-    const lampMesh=new T.Mesh(new T.BoxGeometry(4,8,28),lightColor);
-    lampMesh.position.set(front+8,low-7,z); body.add(lampMesh);
-    fasciaBox(16,7,11,o.paint,24,belt+5,z*1.04);
-    fasciaBox(9,5,4,'#111820',24,belt+3,z*1.08);
-    fasciaBox(5,4,13,'#dce4e9',-34,belt+7,z*1.03);
-    fasciaBox(5,5,10,'#111820',-34,belt+6,z*1.08);
-    fasciaBox(150,5,4,'#171c21',-5,34,z*1.01);
-    fasciaBox(3,3,16,'#d7e0e5',-5,36,z*1.04);
-  });
-  // Rear LED light bar and diffuser/exhaust finishers.
-  fasciaBox(5,12,92,'#350b0d',rear-4,low-9,0);
-  fasciaBox(7,4,88,'#d52a24',rear-8,low-8,0);
-  fasciaBox(7,12,16,'#090d11',rear-6,low-25,-35);
-  fasciaBox(7,12,16,'#090d11',rear-6,low-25,35);
-  // Door shut lines and subtle pressed shoulder creases on both flanks.
-  [-1,1].forEach(side=>{
-    const lineMat=new T.LineBasicMaterial({color:0x202830,transparent:true,opacity:.9});
-    const points=[new T.Vector3(-110, belt-3, side*66),new T.Vector3(-105,low+18,side*67),new T.Vector3(42,low+18,side*67),new T.Vector3(48,belt-2,side*66)];
-    body.add(new T.Line(new T.BufferGeometry().setFromPoints(points),lineMat));
-    const crease=[new T.Vector3(-155,low+37,side*67),new T.Vector3(-70,low+43,side*68),new T.Vector3(70,low+42,side*68),new T.Vector3(150,low+34,side*67)];
-    body.add(new T.Line(new T.BufferGeometry().setFromPoints(crease),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.16})));
-  });
-  // A-pillars, roof rails and panoramic roof glass make the silhouette read as a complete car.
-  const roofMat=mat('#111820',55);
-  [-55,55].forEach(z=>{
-    const pillar=new T.Mesh(new T.CylinderGeometry(3,4,52,10),roofMat);
-    pillar.position.set(22,belt+23,z); pillar.rotation.z=.32; body.add(pillar);
-  });
-  if(['suv','estate','van'].includes(o.type)) {
-    [-48,48].forEach(z=>fasciaBox(5,5,3,'#9da8b0',-8,belt+32,z));
-  }
-  car.add(body);
-  // Detailed cabin: seats, bolsters, centre console, steering wheel and working-style dash display.
-  const cabin=new T.Group();
-  const cabinMat=(color,rough=.7,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-  const cabinBox=(w,h,d,color,x,y,z,rad=2)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),cabinMat(color));mesh.position.set(x,y,z);cabin.add(mesh);return mesh;};
-  [-34,34].forEach(z=>{
-    cabinBox(54,18,38,'#171b20',-22,48,z);
-    cabinBox(18,62,38,'#242a31',-42,82,z);
-    cabinBox(12,8,28,'#555d66',-42,105,z);
-    cabinBox(38,5,34,'#090c10',-4,61,z);
-  });
-  cabinBox(24,13,118,'#171c22',65,82,0);
-  cabinBox(10,5,28,'#080b10',77,91,0);
-  const steering=new T.Mesh(new T.TorusGeometry(17,3,12,36),cabinMat('#111820',.35,.35));
-  steering.position.set(47,103,-39); steering.rotation.y=Math.PI/2; cabin.add(steering);
-  cabinBox(3,3,16,'#aeb8c2',47,103,-39);
-  cabinBox(3,3,16,'#aeb8c2',47,103,-39);
-  cabinBox(3,3,16,'#aeb8c2',47,103,-39);
-  const displayMat=new T.MeshStandardMaterial({color:'#071b2a',emissive:'#0879a8',emissiveIntensity:.55,metalness:.3,roughness:.25});
-  const display=new T.Mesh(new T.BoxGeometry(3,19,32),displayMat); display.position.set(88,103,0); cabin.add(display);
-  cabinBox(8,3,20,'#777f87',90,90,0);
-  [-12,12].forEach(z=>cabinBox(5,2,10,'#c2a35d',68,91,z));
-  // Door cards, arm rests, gear selector, pedals and a detailed instrument binnacle.
-  [-1,1].forEach(side=>{
-    cabinBox(5,24,42,'#10151a',-12,75,side*56);
-    cabinBox(8,5,34,'#343b43',-4,83,side*56);
-    cabinBox(4,3,14,'#a9b3bb',-4,89,side*56);
-  });
-  cabinBox(12,8,12,'#202832',60,91,-12);
-  cabinBox(5,17,5,'#aeb8c2',62,101,-12);
-  cabinBox(3,3,12,'#d9e0e5',92,83,0);
-  // Digital instrument cluster and metallic steering spokes.
-  cabinBox(4,18,38,'#06111b',45,109,-39);
-  cabinBox(2,2,24,'#25b7e8',48,110,-39);
-  [-9,9].forEach(z=>cabinBox(2,17,2,'#b7c0c8',47,103,-39+z));
-  // Seat stitching gives the upholstery a more finished, sculpted appearance.
-  [-34,34].forEach(z=>{
-    cabinBox(2,39,2,'#b18b65',-42,83,z-17);
-    cabinBox(2,39,2,'#b18b65',-42,83,z+17);
-  });
-  car.add(cabin);
-  const blur = document.createElement('canvas'); blur.width = blur.height = 128;
-  const ink = blur.getContext('2d');
-  if (ink) { const g = ink.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, '#000e'); g.addColorStop(1, '#0000'); ink.fillStyle = g; ink.fillRect(0, 0, 128, 128); }
-  const shade = new T.Mesh(new T.PlaneGeometry(470, 230), new T.MeshBasicMaterial({map:new T.CanvasTexture(blur), transparent:true, depthWrite:false}));
-  shade.rotation.x = -Math.PI / 2; shade.position.y = 1; car.add(shade);
-  [k.a - 200, k.b - 200].forEach(x => [-62, 62].forEach(z => {
-    const w = new T.Group(); w.position.set(x, k.r, z); w.userData.wheel = true;
-    const disc = (r, depth, color) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, depth, 40), mat(color)); m.rotation.x = Math.PI / 2; w.add(m); };
-    const tyre = new T.Mesh(new T.TorusGeometry(k.r - 7, 8, 16, 40), mat('#0c0d0e', 10, {clearcoat:0, metalness:0})); tyre.scale.z = 1.5; w.add(tyre); disc(k.r * .68, 23, o.rim); disc(k.r * .57, 24, '#22272b');
-    for (let i = 0; i < 5; i++) { const sp = box(7, k.r * 1.25, 27, o.rim, 0, 0, 0, w); sp.rotation.z = i * Math.PI / 5; }
-    disc(7, 30, '#e8edf0');
-    car.add(w);
-  }));
-  if (o.neon) { const glow = new T.Mesh(new T.PlaneGeometry(330, 120), new T.MeshBasicMaterial({color:'#22e0ff', transparent:true, opacity:.45})); glow.rotation.x = -Math.PI / 2; glow.position.y = 2; car.add(glow); }
-  return car;
-}
-function setup3d(){
-  if (view3d !== null) return view3d;
-  try {
-    const T = THREE, renderer = new T.WebGLRenderer({canvas:$('c3'), antialias:true, alpha:true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1.25, 1, 3000);
-    camera.position.set(0, 245, 790); camera.lookAt(0, 55, 0);
-    scene.add(new T.HemisphereLight(0xe7f3ff, 0x252a30, 2.0));
-    const fill = new T.PointLight(0xffa36b, 260, 900); fill.position.set(-260,180,260); scene.add(fill);
-    const top = new T.PointLight(0xffffff, 320, 1000); top.position.set(120,360,-180); scene.add(top);
-    const sun = new T.DirectionalLight(0xffffff, 2); sun.position.set(200, 400, 300); scene.add(sun);
-    const rim = new T.DirectionalLight(0x99bbff, 1.2); rim.position.set(-300, 150, -250); scene.add(rim);
-    const floor = new T.Mesh(new T.PlaneGeometry(1800, 1800), new T.MeshStandardMaterial({color:0x30383f, roughness:.78, metalness:.12}));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = -1; scene.add(floor);
-    const platform = new T.Mesh(new T.CylinderGeometry(270, 285, 8, 96), new T.MeshStandardMaterial({color:0x505a63, metalness:.32, roughness:.42}));
-    platform.position.y = -4; scene.add(platform);
-    const ring = new T.Mesh(new T.TorusGeometry(255, 1.8, 10, 120), new T.MeshBasicMaterial({color:0xff6a2b}));
-    ring.rotation.x = Math.PI/2; ring.position.y = .5; scene.add(ring);
-    renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.outputColorSpace = T.SRGBColorSpace;
-    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.001;
-    Object.assign(sun.shadow.camera, {left:-300, right:300, top:300, bottom:-300, far:1200});
-    floor.receiveShadow = true;
-    const tiles = new T.GridHelper(1500, 60, 0x58636e, 0x3b444c); tiles.position.y = -.5; scene.add(tiles);
-    const bayLineMat = new T.LineBasicMaterial({color:0xffb15c,transparent:true,opacity:.55});
-    [-420,420].forEach(x => { const points=[new T.Vector3(x,0,-520),new T.Vector3(x,0,520)]; scene.add(new T.Line(new T.BufferGeometry().setFromPoints(points),bayLineMat)); });
-    const studio = new T.Scene(); studio.background = new T.Color('#39434d');
-    [[0,300,0,500,20,200],[-300,100,100,20,120,300],[300,100,-100,20,120,300],[0,120,-350,400,60,20]].forEach(([x,y,z,w,h,d]) => {
-      const lamp = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshBasicMaterial({color:0xffffff})); lamp.position.set(x,y,z); studio.add(lamp); });
-    // Premium workshop architecture: overhead luminous strips and dark wall bays.
-    const stripMat=new T.MeshBasicMaterial({color:0xeaf5ff});
-    [-260,-130,0,130,260].forEach(x=>{
-      const strip=new T.Mesh(new T.BoxGeometry(9,2,760),stripMat);strip.position.set(x,315,-80);scene.add(strip);
-    });
-    [-1,1].forEach(side=>{
-      const wall=new T.Mesh(new T.BoxGeometry(18,230,980),new T.MeshStandardMaterial({color:0x171e25,roughness:.82,metalness:.18}));
-      wall.position.set(side*590,110,0);scene.add(wall);
-      for(let i=0;i<7;i++){
-        const panel=new T.Mesh(new T.BoxGeometry(2,155,5),new T.MeshBasicMaterial({color:0x52616d}));
-        panel.position.set(side*579,120,-390+i*130);scene.add(panel);
-      }
-    });
-    scene.environment = new T.PMREMGenerator(renderer).fromScene(studio, .02).texture;
-    view3d = {renderer, scene, camera, car:null, angle:-.6, held:null};
-    const c = $('c3');
-    c.onpointerdown = e => { view3d.held = e.clientX; c.setPointerCapture(e.pointerId); };
-    c.onpointermove = e => { if (view3d.held === null) return; view3d.angle += (e.clientX - view3d.held) * .01; view3d.held = e.clientX; };
-    c.onpointerup = c.onpointercancel = () => { view3d.held = null; };
-    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    renderer.setAnimationLoop(now => {
-      const {car} = view3d;
-      if (!car || c.hidden) return;
-      const w = c.clientWidth, h = c.clientHeight;
-      if (w > 0 && h > 0 && (c.width !== Math.floor(w * renderer.getPixelRatio()) || c.height !== Math.floor(h * renderer.getPixelRatio()))) renderer.setSize(w, h, false);
-      const t = (now - driveAt) / 2600;
-      if (view3d.held === null && !still) view3d.angle += .002;
-      car.rotation.y = view3d.angle;
-      if(interiorView){ camera.position.set(40,118,0); camera.lookAt(210,105,0); camera.fov=66; camera.updateProjectionMatrix(); }
-      else { camera.position.lerp(new T.Vector3(0,245,790),.08); camera.lookAt(0,55,0); if(camera.fov!==32){camera.fov=32;camera.updateProjectionMatrix();} }
-      const d = t > 0 && t < 1 ? (t < .6 ? t * t * 2200 : -(1 - t) * 1800) : 0;
-      const arrive = still ? 0 : Math.pow(1 - Math.min(1, (now - view3d.since) / 1200), 3) * -700;
-      car.position.set(Math.cos(view3d.angle) * (d + arrive), 0, -Math.sin(view3d.angle) * (d + arrive));
-      if (arrive < -1) car.traverse(x => { if (x.userData.wheel) x.rotation[x.userData.axis || 'z'] -= .2; });
-      if (d) car.traverse(x => { if (x.userData.wheel) x.rotation[x.userData.axis || 'z'] -= .5; });
-      renderer.render(scene, camera);
-    });
-  } catch (e) { view3d = false; }
-  return view3d;
-}
-function sync3d(){
-  const building = rides[s.ride] && s.built < order.length;
-  const show = (!rides[s.ride] || (!building && (mine || !open))) && window.THREE && setup3d();
-  if(!mine) interiorView=false;
-  $('c3').hidden = !show;
-  $('scene').style.display = show ? 'none' : '';
-  if (!show) return;
-  let o;
-  if (!rides[s.ride]) o = {type:picking || 'saloon', paint:'#1f5fc4'};
-  else if (mine) {
-    const own = (s.own || []).map(id => id === 'wheels' ? 'r#e8b12a' : id), on = id => cart.includes(id) || own.includes(id);
-    o = {type:s.ride, paint:cart.find(id => group(id) === 'paint') || s.paint || '#1f5fc4', rim:(cart.find(id => group(id) === 'rim') || s.rim || '').slice(1),
-      tint:on('tint'), matte:on('matte'), stripes:on('stripes'), spoiler:on('spoiler'), neon:on('neon'), low:on('low')};
-  } else {
-    const j = jobs[s.job % jobs.length];
-    o = {type:/Pickup/.test(j[0]) ? 'pickup' : /City/.test(j[0]) ? 'golf' : /hatch/.test(j[0]) ? 'hatch' : /van/.test(j[0]) ? 'suv' : /coupe|roadster/.test(j[0]) ? 'gt' : 'saloon', paint:j[1]};
-  }
-  o.rim = o.rim || '#c5ccd1';
-  if (view3d.car) { view3d.scene.remove(view3d.car); view3d.car.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); }
-  const key = o.type + (mine ? 'mine' : s.job);
-  if (view3d.key !== key) { view3d.key = key; view3d.since = performance.now(); }
-  view3d.car = buildCar(o);
-  view3d.car.traverse(m => { if (m.isMesh && !m.material.transparent) m.castShadow = true; });
-  view3d.scene.add(view3d.car);
-}
-const draw2d = draw;
-let media = 'Home', wired = 0;
-function extras(){
-  if (!rides[s.ride] || s.built < order.length) return;
-  if (!mine) {
-    if (open) return;
-    const today = new Date().toDateString();
-    if (s.daily !== today) button('Collect daily bonus, £100', () => { s.daily = today; s.cash += 100; say('£100 added.'); draw(); save(); });
-    return;
-  }
-  text('h3','Make it yours');
-  const field = (label, type, value) => { const l = document.createElement('label'); l.textContent = label; const i = document.createElement('input'); i.type = type; i.value = value; i.maxLength = 8; i.style.cssText = 'display:block;width:100%;min-height:46px;margin:4px 0;font:inherit'; l.append(i); $('game').append(l); return i; };
-  const any = field('Any paint colour', 'color', s.paint || '#1f5fc4'), plate = field('Number plate text', 'text', s.plate || '');
-  button('Apply colour and plate, £100', () => {
-    if (s.cash < 100) return say('You need £100.');
-    s.cash -= 100; s.paint = any.value; s.plate = plate.value.toUpperCase(); say('Looking sharp.'); draw(); save();
-  });
-  text('h3','Drag race');
-  button('Race a rival (win £150)', () => {
-    const own = s.own || [];
-    const power =  {saloon:220, super:520, suv:260, hatch:200, pickup:290, gt:430, golf:180, audi:450, estate:240, muscle:480, rally:310, electric:460, roadster:350, van:190}[s.ride] + upgrades.reduce((n,u) => n + (own.includes(u[0]) && u[3] ? u[3] : 0), 0) + (own.includes('tyres') ? 40 : 0);
-    const rival = 200 + Math.round(Math.random() * 300), won = power * (.85 + Math.random() * .3) > rival;
-    sound(80,2,'sawtooth'); driveAt = performance.now();
-    say('Rival has ' + rival + ' hp. Racing…');
-    if (won) { s.cash += 150; save(); }
-    setTimeout(() => say(won ? 'You won £150!' : 'You lost. Upgrade your car.'), 2600);
-  });
-  button('Swap car (free)', () => { interiorView=false; s.ride = null; mine = false; open = false; cart = []; draw(); });
-  button('Sound the horn', () => { sound(415,.7,'square'); sound(330,.7,'square'); });
-  text('h3','Multimedia & infotainment');
-  if (!s.media) {
-    const steps = ['Connect power wire','Plug in speakers','Attach antenna'];
-    button(wired < 3 ? steps[wired] : 'Fit touchscreen head unit, £350', () => {
-      if (wired < 3) { wired++; sound(900,.08,'sine'); return draw(); }
-      if (s.cash < 350) return say('You need £350.');
-      s.cash -= 350; s.media = true; wired = 0; sound(660,.5,'sine'); draw(); save();
-    });
-    return;
-  }
-  const screens = ['Home','Radio','Bluetooth','Sat nav','Reverse camera','Vehicle info','YouTube','Settings'];
-  const lcdBox=document.createElement('div'); lcdBox.className='media-screen';
-  const heading=document.createElement('div'); heading.style.cssText='font-size:1.05rem;font-weight:800;letter-spacing:.04em'; heading.textContent='SPANNER OS  •  '+media.toUpperCase(); lcdBox.append(heading);
-  const content=document.createElement('div'); content.style.marginTop='10px'; lcdBox.append(content);
-  const status=document.createElement('div'); status.className='media-status'; status.textContent='Connected • Vehicle system ready'; lcdBox.append(status);
-  if(media==='Home'){
-    content.textContent='Good evening, driver. All systems are ready.';
-    const stats=document.createElement('div');stats.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px';
-    [['Battery','12.6 V'],['Oil','Healthy'],['Tyres','32 PSI'],['Coolant','Normal']].forEach(([a,b])=>{const tile=document.createElement('div');tile.style.cssText='padding:10px;border-radius:9px;background:#ffffff12';tile.innerHTML='<small>'+a+'</small><br><b>'+b+'</b>';stats.append(tile);});content.append(stats);
-  } else if(media==='Radio'){
-    content.innerHTML='<div style="font-size:2rem">♫ 98.6 FM</div><p style="color:#d5e8f5">Garage FM • Instrumental station</p>';
-    const row=document.createElement('div');row.className='settings-row';
-    [['Tune −',-0.2],['Tune +',0.2],['Play demo',0]].forEach(([label,step])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(step){status.textContent='Frequency '+(98.6+step).toFixed(1)+' FM';}else [262,330,392,523,392,440,349,392].forEach((f,i)=>setTimeout(()=>sound(f,.28,'triangle'),i*260));};row.append(b);});content.append(row);
-  } else if(media==='Bluetooth'){
-    content.textContent='Pair your phone to use hands-free audio.';
-    const b=document.createElement('button');b.textContent='Scan for devices';b.onclick=()=>{status.textContent='Searching… Demo device “Furqaan’s Phone” available.';};content.append(b);
-    const b2=document.createElement('button');b2.textContent='Connect demo phone';b2.onclick=()=>{status.textContent='Connected • Calls and media audio enabled (demo).';};content.append(b2);
-  } else if(media==='Sat nav'){
-    content.innerHTML='<div style="font-size:1.6rem">➤ 2.4 mi</div><p style="color:#d5e8f5">Continue straight, then turn right towards the garage.</p><div style="height:90px;border-radius:9px;background:linear-gradient(135deg,#173e37,#1b594b);display:grid;place-items:center;font-size:2rem">╱ ━ ━ ➜</div>';
-    const b=document.createElement('button');b.textContent='Start / stop route';b.onclick=()=>{status.textContent=status.textContent.includes('Navigating')?'Route paused.':'Navigating • 2.4 miles remaining.';};content.append(b);
-  } else if(media==='Reverse camera'){
-    content.innerHTML='<div style="height:150px;border-radius:9px;background:repeating-linear-gradient(0deg,#1c2929 0 22px,#263b35 22px 44px);display:grid;place-items:center;color:#baf5d0;font-size:1.2rem">▱  REAR VIEW  ▱</div><p style="color:#d5e8f5">Parking guidelines • Simulated camera feed</p>';
-  } else if(media==='Vehicle info'){
-    const hp={saloon:340,bmw:420,mercedes:380,vauxhall:280,volkswagen:220,super:620,suv:320,hatch:280,pickup:310,gt:430,golf:245,audi:450,estate:280,muscle:480,rally:310,electric:460,roadster:350,van:190}[s.ride]||220;
-    content.innerHTML='<b>'+hp+' HP</b><p style="color:#d5e8f5">Odometer: '+(12450+s.job*18)+' mi<br>Service status: '+(s.job%4===0?'Service due soon':'All checks passed')+'<br>Workshop jobs completed: '+s.job+'</p>';
-  } else if(media==='YouTube'){
-    content.textContent='Play a YouTube video in the built-in player. Paste a video link or video ID.';
-    const input=document.createElement('input');input.placeholder='https://www.youtube.com/watch?v=…';input.type='url';content.append(input);
-    const play=document.createElement('button');play.textContent='Load YouTube video';play.onclick=()=>{
-      const raw=input.value.trim();let id='';
-      try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1).split('/')[0];else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop();}catch(e){if(/^[\w-]{11}$/.test(raw))id=raw;}
-      if(!id||!/^[\w-]{11}$/.test(id)){status.textContent='Enter a valid YouTube URL or 11-character video ID.';return;}
-      const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0&rel=0';frame.title='YouTube video player';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;
-      const old=content.querySelector('iframe');if(old)old.remove();content.append(frame);status.textContent='Video loaded. Playback depends on YouTube availability and browser restrictions.';
-    };content.append(play);
-  } else if(media==='Settings'){
-    content.textContent='Display and audio preferences';
-    const b=document.createElement('button');b.textContent='Toggle display brightness';b.onclick=()=>{lcdBox.style.filter=lcdBox.style.filter?'':'brightness(1.35)';};content.append(b);
-    const b2=document.createElement('button');b2.textContent='System sound test';b2.onclick=()=>sound(660,.3,'sine');content.append(b2);
-  }
-  $('game').append(lcdBox);
-  grid(screens.map(n=>[n,n===media,()=>{media=n;sound(700,.08,'sine');draw();}]));
-
-}
-let wasOpen = false;
-function addBack(){
-  if (!(mine || open) || !rides[s.ride] || s.built < order.length) return;
-  const b = document.createElement('button'); b.textContent = '← Back'; b.className = 'back';
-  b.onclick = () => { mine = false; open = false; sel = null; tool = null; cart = []; say(''); draw(); };
-  $('game').prepend(b);
-}
-draw = () => {
-  draw2d(); extras(); sync3d(); addBack();
-  if (open && !wasOpen) $('scene').animate?.([{transform:'perspective(900px) rotateX(70deg)', opacity:0},{transform:'none', opacity:1}], {duration:650, easing:'ease-out'});
-  wasOpen = open;
-};
-let ready = false;
-window.redraw = () => { if (ready) draw(); };
-db.auth.getUser().then(({data}) => {
-  if (!data.user) return leave();
-  Object.assign(s, data.user.user_metadata.garage);
-  if(!['Easy','Medium','Hard'].includes(s.difficulty)) s.difficulty='Medium';
-  $('page').hidden = false; ready = true; draw();
-});
-$('out').onclick = async () => {
-  const { error } = await db.auth.signOut();
-  if (error) $('say').textContent = error.message; else leave();
-};
-</script>
-</body>
-</html>
+    const v 
